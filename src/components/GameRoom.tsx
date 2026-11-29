@@ -1214,27 +1214,27 @@ export default function GameRoom({
                 <div className="flex gap-2 sm:gap-4 p-2 sm:p-3 justify-around">
                   <button 
                     onClick={toggleMute}
-                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl active:scale-95 flex items-center justify-center text-white transition-all border border-[#60A5FA]/35 bg-[#3B82F6] hover:bg-[#2563EB] active:bg-[#1D4ED8] relative overflow-hidden"
+                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all border border-[#FFD334] bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] relative overflow-hidden"
                   >
                     {isMuted ? (
-                      <VolumeX size={18} className="text-white z-10" />
+                      <VolumeX size={18} className="text-[#0A1A38] z-10" />
                     ) : (
-                      <Volume2 size={18} className="text-white z-10" />
+                      <Volume2 size={18} className="text-[#0A1A38] z-10" />
                     )}
                     {isMuted && (
-                      <div className="absolute inset-0 m-auto w-[2px] h-[70%] bg-white/70 -rotate-45 z-0 animate-in fade-in zoom-in duration-200"></div>
+                      <div className="absolute inset-0 m-auto w-[2px] h-[70%] bg-[#0A1A38]/75 -rotate-45 z-0 animate-in fade-in zoom-in duration-200"></div>
                     )}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowRoomInfo(true)}
-                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] active:bg-[#1D4ED8] active:scale-95 flex items-center justify-center text-white transition-all border border-[#60A5FA]/35 cursor-pointer"
+                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all border border-[#FFD334] cursor-pointer"
                   >
                     <Info size={18} />
                   </button>
                   <button
                     onClick={openChat}
-                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] active:bg-[#1D4ED8] active:scale-95 flex items-center justify-center text-white font-bold transition-all border border-[#60A5FA]/35 relative"
+                    className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-all border border-[#FFD334] relative"
                   >
                     <MessageSquare size={18} />
                     <UnreadBadge ref={unreadBadgeSideRef} initialCount={unreadCountRef.current} className="px-1 py-0.5" />

@@ -15,14 +15,16 @@ export function ChoosingWordOverlay({
   const { t, isRTL } = useAppTranslation("wordChoice");
 
   return (
-    <div className="fixed inset-0 z-[500] bg-black/70 flex flex-col items-center px-4 sm:px-6 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] overflow-y-auto touch-pan-y">
+    <div className="fixed inset-0 z-[500] bg-[#052044]/80 flex flex-col items-center px-4 sm:px-6 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.75rem))] pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] overflow-y-auto touch-pan-y">
       <div className="w-full max-w-md text-center shrink-0 pt-1 sm:pt-3 pb-3 sm:pb-5">
         <GameTitle
           text={t("title")}
           type="report"
-          strokeColor="#FFC801"
+          textColor="#FFC801"
+          strokeColor="#0A1A38"
+          highlightColor="#FFF0A3"
           arabicDisplay={isRTL}
-          className="text-[28px] sm:text-[38px]"
+          className={`${isRTL ? "text-[31.5px] sm:text-[42.5px]" : "text-[28px] sm:text-[38px]"} scale-x-[1.08] origin-center`}
         />
         <p
           dir={isRTL ? "rtl" : "ltr"}

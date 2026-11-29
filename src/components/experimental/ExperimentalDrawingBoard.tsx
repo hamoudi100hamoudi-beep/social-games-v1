@@ -240,6 +240,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
   // References
   const previousTool = useRef<ToolType>('pencil');
   const colorsScrollRef = useRef<HTMLDivElement>(null);
+  const toolsMenuRef = useRef<HTMLDivElement>(null);
 
   // Desktop drag scroller for color selector
   useEffect(() => {
@@ -347,8 +348,21 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
     setShowFloatingNamesConfirm(false);
   };
 
+  const handleRootPointerDownCapture = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (activeMenu !== 'tools' || showClearConfirm || showFloatingNamesConfirm) return;
+    const target = e.target as Element | null;
+    if (!target) return;
+    if (toolsMenuRef.current?.contains(target)) return;
+    if (target.closest('[data-tools-toggle="true"], [data-keep-tools-open="true"]')) return;
+    setActiveMenu(null);
+  };
+
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-white touch-none select-none" dir="rtl">
+    <div
+      onPointerDownCapture={handleRootPointerDownCapture}
+      className="flex flex-col h-full w-full overflow-hidden bg-white touch-none select-none"
+      dir="rtl"
+    >
       
       {/* Clean Drawing Confirm Modal */}
       <CinematicModal
@@ -505,7 +519,10 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
 
         {/* Overlay Tools Sub-Menu (Rendered conditionally when activeMenu is 'tools') */}
         {!readOnly && activeMenu === 'tools' && (
-          <div className="absolute bottom-[56px] left-[6px] grid grid-cols-2 gap-2 bg-black/80 p-2.5 rounded-xl border border-white/20 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-2">
+          <div
+            ref={toolsMenuRef}
+            className="absolute bottom-[56px] left-[6px] grid grid-cols-2 gap-2 bg-[#052044]/60 p-2.5 rounded-xl border border-white/20 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-2"
+          >
             <SubToolBtn icon={<Pencil />} active={tool==='pencil'} onClick={() => changeTool('pencil')} />
             <SubToolBtn icon={<Eraser />} active={tool==='eraser'} onClick={() => changeTool('eraser')} />
             <SubToolBtn icon={<Square fill="currentColor" />} active={tool==='fillRect'} onClick={() => changeTool('fillRect')} />
@@ -515,16 +532,16 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
             <SubToolBtn icon={<PaintBucket />} active={tool==='bucket'} onClick={() => changeTool('bucket')} />
             <SubToolBtn icon={<Minus />} active={tool==='line'} onClick={() => changeTool('line')} />
             <SubToolBtn icon={<Pipette />} active={tool==='pipette'} onClick={() => changeTool('pipette')} />
-            <SubToolBtn icon={<FileX />} onClick={requestClearCanvas} className="text-white !bg-[#FB923C]/90 hover:!bg-[#FB923C] !border-orange-500" title="مسح اللوحة" />
+            <SubToolBtn icon={<FileX />} onClick={requestClearCanvas} keepToolsOpen title="مسح اللوحة" />
             
             {isFreeDraw && (
               <SubToolBtn 
                 icon={showFloatingNames ? <EyeOff /> : <Eye />} 
                 onClick={handleToggleFloatingNames}
                 active={showFloatingNames}
+                keepToolsOpen
                 title={showFloatingNames ? "إخفاء أسماء اللاعبين أثناء الرسم" : "إظهار أسماء اللاعبين أثناء الرسم"}
                 ariaLabel={showFloatingNames ? "إخفاء أسماء اللاعبين" : "إظهار أسماء اللاعبين"}
-                className={showFloatingNames ? "!bg-blue-600/80 !border-blue-400 text-white" : "!bg-white/10 text-white hover:!bg-white/20"}
               />
             )}
             
@@ -533,12 +550,14 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
             <SubToolBtn 
               icon={<Undo2 />} 
               onClick={undo} 
-              disabled={historyState.index <= 0} 
+              disabled={historyState.index <= 0}
+              keepToolsOpen
             />
             <SubToolBtn 
               icon={<Redo2 />} 
               onClick={redo} 
-              disabled={historyState.index >= historyState.length - 1} 
+              disabled={historyState.index >= historyState.length - 1}
+              keepToolsOpen
             />
           </div>
         )}
@@ -634,6 +653,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                 <Pencil />
               } 
               onClick={() => setActiveMenu(m => m === 'tools' ? null : 'tools')} 
+              dataToolsToggle
               className="!rounded-lg"
             />
 
@@ -736,7 +756,7 @@ const SwapIcon = ({ size = 22, strokeWidth = 2.5, className }: any) => {
   );
 };
 
-function ActionBtn({ icon, onClick, className = '', playClickSound = true }: { icon: React.ReactNode, onClick: () => void, className?: string, playClickSound?: boolean }) {
+function ActionBtn({ icon, onClick, className = '', playClickSound = true, dataToolsToggle = false }: { icon: React.ReactNode, onClick: () => void, className?: string, playClickSound?: boolean, dataToolsToggle?: boolean }) {
   const lastPointerTimeRef = useRef(0);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -766,14 +786,15 @@ function ActionBtn({ icon, onClick, className = '', playClickSound = true }: { i
       type="button"
       onPointerDown={handlePointerDown}
       onClick={handleClick}
-      className={`w-[45px] h-[45px] flex items-center justify-center rounded-lg border border-[#60A5FA]/35 bg-[#3B82F6] text-white hover:bg-[#2563EB] active:bg-[#1D4ED8] active:scale-95 transition-[transform,background-color] duration-100 ease-out focus:outline-none select-none touch-manipulation ${className}`}
+      data-tools-toggle={dataToolsToggle ? 'true' : undefined}
+      className={`w-[45px] h-[45px] flex items-center justify-center rounded-lg border border-[#FFD334] bg-[#FFC801] text-[#0A1A38] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 transition-[transform,background-color] duration-100 ease-out focus:outline-none select-none touch-manipulation ${className}`}
     >
       {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<any>, { size: 22, strokeWidth: 2.5 }) : icon}
     </button>
   );
 }
 
-function SubToolBtn({ icon, active, onClick, className = '', disabled = false, title, ariaLabel }: { icon: React.ReactNode, active?: boolean, onClick: () => void, className?: string, disabled?: boolean, title?: string, ariaLabel?: string }) {
+function SubToolBtn({ icon, active, onClick, className = '', disabled = false, keepToolsOpen = false, title, ariaLabel }: { icon: React.ReactNode, active?: boolean, onClick: () => void, className?: string, disabled?: boolean, keepToolsOpen?: boolean, title?: string, ariaLabel?: string }) {
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.stopPropagation();
   };
@@ -793,11 +814,12 @@ function SubToolBtn({ icon, active, onClick, className = '', disabled = false, t
       disabled={disabled}
       title={title}
       aria-label={ariaLabel || title}
-      className={`w-11 h-11 flex items-center justify-center rounded-lg border transition-all touch-manipulation
+      data-keep-tools-open={keepToolsOpen ? 'true' : undefined}
+      className={`w-11 h-11 flex items-center justify-center rounded-lg border transition-[transform,background-color,border-color,color] duration-100 ease-out active:scale-95 touch-manipulation
         ${disabled ? 'opacity-30 pointer-events-none' : ''}
         ${active 
-          ? 'bg-blue-600 border-blue-400 text-white scale-105' 
-          : 'bg-white/10 border-transparent text-white hover:bg-white/20 ' + className
+          ? 'bg-[#FFC801] border-[#FFD334] text-[#0A1A38] hover:bg-[#EAB308]' 
+          : 'bg-[#0F2347]/80 border-[#284472]/70 text-slate-100 hover:bg-[#163160]/90 hover:border-[#3B5B8F]/80 hover:text-white ' + className
         }`}
     >
       {React.cloneElement(icon as React.ReactElement<any>, { size: 21, strokeWidth: 2.5 })}
