@@ -35,21 +35,6 @@ function buildSmoothTextShadow(
   return shadows.join(", ");
 }
 
-function buildHighlightShadow(color: string): string {
-  const r = "0.02em";
-  const d = "0.014em";
-  return [
-    `0 -${r} 0 ${color}`,
-    `${d} -${d} 0 ${color}`,
-    `${r} 0 0 ${color}`,
-    `${d} ${d} 0 ${color}`,
-    `0 ${r} 0 ${color}`,
-    `-${d} ${d} 0 ${color}`,
-    `-${r} 0 0 ${color}`,
-    `-${d} -${d} 0 ${color}`,
-  ].join(", ");
-}
-
 export default function GameTitle({ text, type, className = "text-[34px]", arabicDisplay = false, textColor, strokeColor, highlightColor }: GameTitleProps) {
   // Centralized theme color pairing for game titles
   const getColors = () => {
@@ -77,7 +62,7 @@ export default function GameTitle({ text, type, className = "text-[34px]", arabi
   const { color: defaultColor, stroke: defaultStroke } = getColors();
   const color = textColor || defaultColor;
   const stroke = strokeColor || defaultStroke;
-  const highlightShadow = highlightColor ? buildHighlightShadow(highlightColor) : undefined;
+  const highlightShadow = highlightColor ? `0 -0.025em 0 ${highlightColor}` : undefined;
   const depthOffset = arabicDisplay ? `${ARABIC_DEPTH_OFFSET_EM}em` : "2.5px";
   const arabicOutlineShadow = arabicDisplay
     ? buildSmoothTextShadow(ARABIC_OUTLINE_RADIUS_EM, ARABIC_SHADOW_DIRECTIONS, stroke)
