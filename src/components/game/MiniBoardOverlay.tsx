@@ -1,7 +1,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Trans } from "react-i18next";
-import { Clock, Pencil, User as UserIcon, AlertTriangle } from "lucide-react";
+import { Clock, User as UserIcon, AlertTriangle } from "lucide-react";
 import GameTitle from "./GameTitle";
 import WaitingSprite from "./WaitingSprite";
 import AllGuessedSprite from "./AllGuessedSprite";
@@ -28,7 +28,6 @@ interface MiniBoardOverlayProps {
   currentPlayers: Player[];
   getCurrentDrawerName: () => string;
   isFreeDraw?: boolean;
-  onStartFreeDraw?: () => void;
   activeDrawersCount?: number;
   hasEnteredFreeDraw?: boolean;
   hasDrawHistory?: boolean;
@@ -60,16 +59,6 @@ const SPRITE_SLOT_STYLE: React.CSSProperties = {
 
 const FREEDRAW_DESC_STYLE: React.CSSProperties = {
   fontSize: "clamp(11px, 4.8cqh, 13px)",
-};
-
-const FREEDRAW_ACTIONS_STYLE: React.CSSProperties = {
-  gap: "clamp(4px, 2.2cqh, 10px)",
-};
-
-const FREEDRAW_BTN_STYLE: React.CSSProperties = {
-  paddingBlock: "clamp(5px, 2.6cqh, 10px)",
-  paddingInline: "clamp(16px, 6cqh, 24px)",
-  fontSize: "clamp(12px, 5.4cqh, 16px)",
 };
 
 const BODY_TEXT_STYLE: React.CSSProperties = {
@@ -195,7 +184,6 @@ export function MiniBoardOverlay({
   currentPlayers,
   getCurrentDrawerName,
   isFreeDraw = false,
-  onStartFreeDraw,
   activeDrawersCount = 0,
   hasEnteredFreeDraw = false,
   hasDrawHistory = false,
@@ -284,31 +272,16 @@ export function MiniBoardOverlay({
               <WaitingSprite className="h-full w-auto max-w-full aspect-[203/315]" />
             </div>
 
-            {/* Bottom Text / Start Button */}
-            <div
-              className="w-full shrink-0 pb-0.5 flex flex-col items-center gap-1.5 sm:gap-2.5 px-1"
-              style={isFreeDraw ? FREEDRAW_ACTIONS_STYLE : undefined}
-            >
+            {/* Bottom Text */}
+            <div className="w-full shrink-0 pb-0.5 flex flex-col items-center gap-1.5 sm:gap-2.5 px-1">
               {isFreeDraw ? (
-                <>
-                  <p
-                    dir={isRTL ? "rtl" : "ltr"}
-                    className="text-[#64748B] text-[11px] sm:text-[13px] font-semibold tracking-tight text-center max-w-[290px] leading-snug"
-                    style={FREEDRAW_DESC_STYLE}
-                  >
-                    {t("freeDraw.description")}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onStartFreeDraw}
-                    dir={isRTL ? "rtl" : "ltr"}
-                    className="px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-95 text-white font-black text-xs sm:text-base shadow-lg transition-all border-2 border-white/60 flex items-center gap-1.5 sm:gap-2 cursor-pointer mx-auto leading-none"
-                    style={FREEDRAW_BTN_STYLE}
-                  >
-                    <Pencil className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px] shrink-0" />
-                    <span>{t("freeDraw.startButton")}</span>
-                  </button>
-                </>
+                <p
+                  dir={isRTL ? "rtl" : "ltr"}
+                  className="text-[#64748B] text-[11px] sm:text-[13px] font-semibold tracking-tight text-center max-w-[290px] leading-snug"
+                  style={FREEDRAW_DESC_STYLE}
+                >
+                  {t("freeDraw.description")}
+                </p>
               ) : (
                 <p
                   dir={isRTL ? "rtl" : "ltr"}

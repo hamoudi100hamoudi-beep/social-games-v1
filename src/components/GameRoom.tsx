@@ -1183,7 +1183,6 @@ export default function GameRoom({
                 currentPlayers={currentPlayers}
                 getCurrentDrawerName={getCurrentDrawerName}
                 isFreeDraw={isFreeDraw}
-                onStartFreeDraw={handleStartFreeDraw}
                 activeDrawersCount={activeDrawers.length}
                 hasEnteredFreeDraw={hasEnteredFreeDraw}
                 hasDrawHistory={hasDrawHistory}
@@ -1244,7 +1243,7 @@ export default function GameRoom({
               </div>
             </div>
 
-            {isFreeDraw && !isDrawingMode && (hasEnteredFreeDraw || activeDrawers.length > 0 || hasDrawHistory) && (
+            {isFreeDraw && !isDrawingMode && (
               <div
                 className="px-2 pb-2 pt-1 sm:px-3 sm:pb-3 shrink-0 mt-auto bg-transparent"
                 style={{ paddingBottom: '0.5rem' }}

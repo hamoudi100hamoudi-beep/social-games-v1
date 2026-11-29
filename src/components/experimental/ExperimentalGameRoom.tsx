@@ -1638,7 +1638,6 @@ export default function ExperimentalGameRoom({
               currentPlayers={currentPlayers}
               getCurrentDrawerName={getCurrentDrawerName}
               isFreeDraw={isFreeDraw}
-              onStartFreeDraw={handleStartFreeDraw}
               activeDrawersCount={activeDrawers.length}
               hasEnteredFreeDraw={hasEnteredFreeDraw}
               hasDrawHistory={hasDrawHistory}
@@ -1766,7 +1765,7 @@ export default function ExperimentalGameRoom({
               className="px-2 pb-2 pt-1 sm:px-3 sm:pb-3 shrink-0 mt-auto bg-transparent"
               style={{ paddingBottom: '0.5rem' }}
             >
-              {isFreeDraw && !isDrawingMode && (hasEnteredFreeDraw || activeDrawers.length > 0 || hasDrawHistory) ? (
+              {isFreeDraw && !isDrawingMode ? (
                 <button
                   type="button"
                   onClick={handleStartFreeDraw}

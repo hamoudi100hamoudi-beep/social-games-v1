@@ -5,6 +5,7 @@ export interface GameTitleProps {
   type: "exit" | "disconnected" | "report" | "profile" | "skip" | "inactive" | "choose" | "miniboard";
   className?: string; // Tailwind text size class, e.g., "text-[34px]", "text-[42px]"
   arabicDisplay?: boolean;
+  strokeColor?: string;
 }
 
 const ARABIC_OUTLINE_RADIUS_EM = 0.075;
@@ -32,7 +33,7 @@ function buildSmoothTextShadow(
   return shadows.join(", ");
 }
 
-export default function GameTitle({ text, type, className = "text-[34px]", arabicDisplay = false }: GameTitleProps) {
+export default function GameTitle({ text, type, className = "text-[34px]", arabicDisplay = false, strokeColor }: GameTitleProps) {
   // Centralized theme color pairing for game titles
   const getColors = () => {
     switch (type) {
@@ -56,7 +57,8 @@ export default function GameTitle({ text, type, className = "text-[34px]", arabi
     }
   };
 
-  const { color, stroke } = getColors();
+  const { color, stroke: defaultStroke } = getColors();
+  const stroke = strokeColor || defaultStroke;
   const depthOffset = arabicDisplay ? `${ARABIC_DEPTH_OFFSET_EM}em` : "2.5px";
   const arabicOutlineShadow = arabicDisplay
     ? buildSmoothTextShadow(ARABIC_OUTLINE_RADIUS_EM, ARABIC_SHADOW_DIRECTIONS, stroke)
