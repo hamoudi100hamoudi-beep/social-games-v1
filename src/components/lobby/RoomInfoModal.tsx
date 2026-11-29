@@ -41,6 +41,9 @@ export default function RoomInfoModal({
       onClose={onClose}
       titleType="report"
       titleText={tModals('titles.info')}
+      titleTextColor="#38BDF8"
+      titleStrokeColor="#0A1A38"
+      titleHighlightColor="#E0F2FE"
       arabicDisplay={isRTL}
       buttons={
         mode === 'view'

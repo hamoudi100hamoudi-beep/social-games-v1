@@ -57,6 +57,9 @@ export interface CinematicModalProps {
   buttons?: CinematicModalButton[];
   maxWidthClass?: string;
   overlayClassName?: string;
+  titleTextColor?: string;
+  titleStrokeColor?: string;
+  titleHighlightColor?: string;
 }
 
 export default function CinematicModal({
@@ -69,6 +72,9 @@ export default function CinematicModal({
   buttons,
   maxWidthClass,
   overlayClassName,
+  titleTextColor,
+  titleStrokeColor,
+  titleHighlightColor,
 }: CinematicModalProps) {
   const { t } = useAppTranslation('common');
   // 🛡️ Prevent instant closure caused by click bubbling or pointer release from the gesture that opened the modal
@@ -185,6 +191,9 @@ export default function CinematicModal({
                 type={titleType}
                 className={arabicDisplay ? "text-[27px] sm:text-[34px]" : "text-[25px] sm:text-[32px]"}
                 arabicDisplay={arabicDisplay}
+                textColor={titleTextColor}
+                strokeColor={titleStrokeColor}
+                highlightColor={titleHighlightColor}
               />
             </motion.div>
 
