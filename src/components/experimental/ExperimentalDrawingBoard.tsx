@@ -521,7 +521,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
         {!readOnly && activeMenu === 'tools' && (
           <div
             ref={toolsMenuRef}
-            className="absolute bottom-[56px] left-[6px] grid grid-cols-2 gap-2 bg-[#052044]/60 p-2.5 rounded-xl border border-white/20 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-2"
+            className="absolute bottom-[56px] left-[6px] grid grid-cols-2 gap-2 bg-[#0A1A38]/90 p-2.5 rounded-2xl border border-white/15 z-20 pointer-events-auto animate-in fade-in slide-in-from-bottom-2"
           >
             <SubToolBtn icon={<Pencil />} active={tool==='pencil'} onClick={() => changeTool('pencil')} />
             <SubToolBtn icon={<Eraser />} active={tool==='eraser'} onClick={() => changeTool('eraser')} />
@@ -577,7 +577,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                   type="button"
                   onClick={onExitFreeDraw}
                   title="العودة للروم"
-                  className="w-[32px] h-[32px] bg-white text-slate-700 rounded-lg flex items-center justify-center border border-slate-300/40 transition-all hover:bg-slate-100 hover:scale-105 active:scale-95 cursor-pointer select-none"
+                  className="w-[32px] h-[32px] bg-[#E2E8F0]/82 hover:bg-[#E2E8F0]/95 text-[#0A1A38] rounded-lg flex items-center justify-center border border-white/55 ring-1 ring-[#0A1A38]/20 transition-[transform,background-color] duration-100 ease-out active:scale-95 cursor-pointer select-none"
                 >
                   <ArrowLeft size={16} strokeWidth={2.5} />
                 </button>
@@ -587,10 +587,10 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                 type="button"
                 onClick={toggleZoom} 
                 title={zoomEnabled ? "تعطيل وضع التكبير والتنقل" : "تفعيل وضع التكبير والتنقل (بإصبعين)"}
-                className={`w-[32px] h-[32px] rounded-lg flex items-center justify-center border transition-all select-none hover:scale-105 active:scale-95
+                className={`w-[32px] h-[32px] rounded-lg flex items-center justify-center border ring-1 ring-[#0A1A38]/20 transition-[transform,background-color,border-color] duration-100 ease-out select-none active:scale-95 cursor-pointer
                   ${zoomEnabled 
-                    ? 'bg-amber-500 text-white border-amber-400' 
-                    : 'bg-white text-slate-700 border-slate-300/40 hover:bg-slate-100'}`}
+                    ? 'bg-[#FFC801]/88 hover:bg-[#FFC801] text-[#0A1A38] border-[#FFD334]' 
+                    : 'bg-[#E2E8F0]/82 hover:bg-[#E2E8F0]/95 text-[#0A1A38] border-white/55'}`}
               >
                 <ZoomIn size={16} strokeWidth={2.5} />
               </button>
@@ -601,7 +601,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                 type="button"
                 onClick={handleResetZoom} 
                 title="توسيط وإعادة تعيين اللوحة"
-                className="w-[32px] h-[32px] bg-white text-slate-700 rounded-lg flex items-center justify-center border border-slate-300/40 transition-all hover:bg-slate-100 hover:scale-105 active:scale-95 text-xs font-bold"
+                className="w-[32px] h-[32px] bg-[#E2E8F0]/82 hover:bg-[#E2E8F0]/95 text-[#0A1A38] rounded-lg flex items-center justify-center border border-white/55 ring-1 ring-[#0A1A38]/20 transition-[transform,background-color] duration-100 ease-out active:scale-95 text-xs font-bold cursor-pointer select-none"
               >
                 <Maximize2 size={13} strokeWidth={3} />
               </button>
@@ -697,7 +697,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                     onClick={() => { 
                       setColor(c); 
                       setActiveMenu(null); 
-                      if (tool === 'eraser') changeTool(previousTool.current); 
+                      if (tool === 'eraser') changeTool('pencil'); 
                     }} 
                   />
                 ))}
@@ -711,7 +711,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
                     onClick={() => { 
                       setColor(c); 
                       setActiveMenu(null); 
-                      if (tool === 'eraser') changeTool(previousTool.current); 
+                      if (tool === 'eraser') changeTool('pencil'); 
                     }} 
                   />
                 ))}
@@ -815,11 +815,11 @@ function SubToolBtn({ icon, active, onClick, className = '', disabled = false, k
       title={title}
       aria-label={ariaLabel || title}
       data-keep-tools-open={keepToolsOpen ? 'true' : undefined}
-      className={`w-11 h-11 flex items-center justify-center rounded-lg border transition-[transform,background-color,border-color,color] duration-100 ease-out active:scale-95 touch-manipulation
-        ${disabled ? 'opacity-30 pointer-events-none' : ''}
+      className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-100 ease-out active:scale-95 touch-manipulation
+        ${disabled ? 'opacity-40 pointer-events-none' : ''}
         ${active 
           ? 'bg-[#FFC801] border-[#FFD334] text-[#0A1A38] hover:bg-[#EAB308]' 
-          : 'bg-[#0F2347]/80 border-[#284472]/70 text-slate-100 hover:bg-[#163160]/90 hover:border-[#3B5B8F]/80 hover:text-white ' + className
+          : 'bg-white/[0.06] border-white/10 text-[#E2E8F0] hover:bg-white/[0.13] hover:border-white/20 hover:text-white ' + className
         }`}
     >
       {React.cloneElement(icon as React.ReactElement<any>, { size: 21, strokeWidth: 2.5 })}

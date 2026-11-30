@@ -52,13 +52,18 @@ export default function RoomInfoModal({
               {
                 id: "room-info-play-btn",
                 text: (
-                  <span dir={isRTL ? 'rtl' : 'ltr'} className="text-white font-black text-base sm:text-lg">
+                  <span
+                    dir={isRTL ? 'rtl' : 'ltr'}
+                    className={`text-[#0A1A38] text-base sm:text-lg ${!isRTL ? 'font-bold tracking-wider' : 'font-black'}`}
+                    style={!isRTL ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}
+                  >
                     {t('roomInfo.play')}
                   </span>
                 ),
                 onClick: () => onPlay?.(),
                 variant: "danger",
-                icon: <Play className="w-[22px] h-[22px]" fill="currentColor" strokeWidth={3} />,
+                className: "flex-1 select-none cursor-pointer border-0 bg-[#FFC801] text-[#0A1A38] hover:bg-[#F5B800] active:bg-[#EAB308] text-sm sm:text-base font-black py-[14px] sm:py-[16px] px-[14px] sm:px-[22px] rounded-full tracking-wide flex items-center justify-center gap-1.5 sm:gap-2.5 whitespace-nowrap shadow-[inset_0_3px_0_rgba(255,246,175,0.75),inset_0_-3px_0_rgba(194,95,0,0.58)] active:scale-95 transition-[transform,background-color] duration-100 ease-out",
+                icon: <Play className="w-[17px] h-[17px]" fill="currentColor" strokeWidth={2.5} />,
               },
             ]
       }

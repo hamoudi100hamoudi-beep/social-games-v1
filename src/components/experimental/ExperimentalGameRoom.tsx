@@ -1550,7 +1550,7 @@ export default function ExperimentalGameRoom({
                       type="button"
                       onClick={openChat}
                       title="الدردشة"
-                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-yellow-400 hover:bg-yellow-500 active:scale-95 flex items-center justify-center text-bg-dark-brand font-bold transition-all shadow-md relative cursor-pointer"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-[#E2E8F0]/82 hover:bg-[#E2E8F0]/95 active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-[transform,background-color] duration-100 ease-out border border-white/55 ring-1 ring-[#0A1A38]/20 relative cursor-pointer"
                     >
                       <MessageSquare size={18} />
                       {unreadCount > 0 && (
