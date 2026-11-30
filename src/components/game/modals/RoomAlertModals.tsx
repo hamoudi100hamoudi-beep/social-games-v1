@@ -67,7 +67,7 @@ export default function RoomAlertModals({
               onClick: onCloseCooldownWarning,
               variant: "custom",
               className:
-                "w-full py-4 px-5 font-black text-base rounded-[22px] transition-all cursor-pointer flex items-center justify-center uppercase tracking-wide gap-3 select-none bg-[#1AAACC] text-white hover:bg-[#1691ae] border-2 border-white/40 active:scale-95",
+                "modal-action-cyan w-full py-[18px] px-5 font-black text-base cursor-pointer flex items-center justify-center uppercase tracking-wide gap-3 select-none bg-[#1AAACC] text-white hover:bg-[#1691ae]",
             },
           ]}
         >

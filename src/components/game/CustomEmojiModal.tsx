@@ -186,7 +186,7 @@ export default function CustomEmojiModal({
               <button
                 type="submit"
                 disabled={!detectedEmoji}
-                className="w-full h-11 sm:h-12 bg-[#38BDF8] hover:bg-[#0EA5E9] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2 active:scale-95 transition-all shadow-md cursor-pointer shrink-0"
+                className="modal-action-button modal-action-primary w-full h-11 sm:h-12 bg-[#38BDF8] hover:bg-[#0EA5E9] disabled:bg-slate-200 disabled:text-slate-400 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer shrink-0"
               >
                 <Plus size={18} strokeWidth={3.5} />
                 <span>{t('customEmoji.submitButton')}</span>

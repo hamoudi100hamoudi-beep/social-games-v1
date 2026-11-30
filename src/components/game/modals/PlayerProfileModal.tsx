@@ -77,10 +77,10 @@ export default function PlayerProfileModal({
                     onToggleBlock();
                     onClose();
                   }}
-                  className={`w-full py-3 sm:py-3.5 px-4 font-black text-sm sm:text-base rounded-[18px] sm:rounded-[20px] transition-all cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
+                  className={`modal-action-button w-full py-[14px] sm:py-[16px] px-4 font-black text-sm sm:text-base cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
                     isBlocked
-                      ? "bg-[#38BDF8] text-white hover:bg-[#0EA5E9] border-2 border-white/40 active:scale-95"
-                      : "bg-[#FB923C] text-white hover:bg-[#EA580C] border-2 border-white/40 active:scale-95"
+                      ? "modal-action-primary bg-[#38BDF8] text-white hover:bg-[#0EA5E9]"
+                      : "modal-action-danger bg-[#FB923C] text-white hover:bg-[#EA580C]"
                   }`}
                 >
                   <EyeOff className="w-5 h-5" />
@@ -96,10 +96,10 @@ export default function PlayerProfileModal({
                     onToggleVoteKick();
                     onClose();
                   }}
-                  className={`w-full py-3 sm:py-3.5 px-4 font-black text-sm sm:text-base rounded-[18px] sm:rounded-[20px] transition-all cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
+                  className={`modal-action-button w-full py-[14px] sm:py-[16px] px-4 font-black text-sm sm:text-base cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
                     alreadyVoted
-                      ? "bg-[#38BDF8] text-white hover:bg-[#0EA5E9] border-2 border-white/40 active:scale-95"
-                      : "bg-[#FB923C] text-white hover:bg-[#EA580C] border-2 border-white/40 active:scale-95"
+                      ? "modal-action-primary bg-[#38BDF8] text-white hover:bg-[#0EA5E9]"
+                      : "modal-action-danger bg-[#FB923C] text-white hover:bg-[#EA580C]"
                   }`}
                 >
                   <UserIcon className="w-5 h-5" />
