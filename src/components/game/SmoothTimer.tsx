@@ -133,7 +133,7 @@ export const SmoothTimer: React.FC<SmoothTimerProps> = React.memo(({
 
     if (lastColorClassRef.current !== timerColorClass) {
       lastColorClassRef.current = timerColorClass;
-      barRef.current.className = `w-full h-full rounded-full ${timerColorClass}`;
+      barRef.current.className = `w-full h-full rounded-full border border-white/40 ${timerColorClass}`;
     }
   };
 
@@ -497,12 +497,12 @@ export const SmoothTimer: React.FC<SmoothTimerProps> = React.memo(({
 
   return (
     <div
-      className={`w-full px-2 sm:px-3 py-1.5 shrink-0 flex items-center justify-center ${isFullScreen ? "bg-transparent" : "bg-game-primary-blue"}`}
+      className={`w-full px-1 sm:px-2 py-[5px] shrink-0 flex items-center justify-center ${isFullScreen ? "bg-transparent" : "bg-game-primary-blue"}`}
     >
-      <div className="w-full h-1.5 sm:h-2 bg-black/40 rounded-full overflow-hidden shadow-inner relative">
+      <div className="w-full h-2 sm:h-2.5 bg-black/40 border border-[#6686A6]/60 rounded-full overflow-hidden shadow-inner relative">
         <div
           ref={barRef}
-          className="w-full h-full rounded-full bg-[#1AD2FF]"
+          className="w-full h-full rounded-full border border-white/40 bg-[#1AD2FF]"
           style={{
             transformOrigin: "left center",
           }}

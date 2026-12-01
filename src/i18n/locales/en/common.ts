@@ -14,4 +14,7 @@ export const enCommon = {
   units: {
     points: '{{count}} pts',
   },
+  players: {
+    empty: 'Empty',
+  },
 } as const;

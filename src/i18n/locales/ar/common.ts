@@ -17,4 +17,7 @@ export const arCommon = {
   units: {
     points: '{{count}} نقطة',
   },
+  players: {
+    empty: 'فارغ',
+  },
 } satisfies DeepLocaleSchema<typeof enCommon>;

@@ -1,5 +1,6 @@
 import React from 'react';
 import { User as UserIcon, EyeOff } from 'lucide-react';
+import { useAppTranslation } from '../../i18n/useAppTranslation';
 
 export interface FreeDrawPlayerSlot {
   id: string;
@@ -31,6 +32,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
   onPlayerClick,
   onAcknowledgeNewPlayer,
 }) => {
+  const { t: tCommon } = useAppTranslation('common');
   const [newlyJoinedIds, setNewlyJoinedIds] = React.useState<Set<string>>(new Set());
   const prevPlayerIdsRef = React.useRef<Set<string> | null>(null);
   const entranceTimersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
@@ -223,7 +225,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                       slot.isEmpty ? 'text-white/60' : 'text-white'
                     }`}
                   >
-                    {slot.name}
+                    {slot.isEmpty ? tCommon('players.empty') : slot.name}
                   </div>
                 </div>
               </div>

@@ -488,7 +488,7 @@ export const PlayersSidebar: React.FC<PlayersSidebarProps> = ({
                  {/* Info */}
                  <div className="min-w-0 flex flex-col justify-center pr-1 text-left">
                     <div className={`font-bold text-[13px] sm:text-[15.5px] truncate transition-colors duration-200 leading-tight ${slot.isEmpty ? 'text-white/60' : nameClass}`}>
-                       {slot.name}
+                       {slot.isEmpty ? tCommon('players.empty') : slot.name}
                     </div>
                     {!slot.isEmpty && !isFreeDraw && (
                       <div className={`text-[11px] sm:text-[13px] font-bold transition-colors duration-200 mt-0.5 leading-none ${ptsClass}`}>
