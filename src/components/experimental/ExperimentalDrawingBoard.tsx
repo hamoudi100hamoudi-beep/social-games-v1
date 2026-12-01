@@ -683,7 +683,7 @@ export const ExperimentalDrawingBoard: React.FC<ExperimentalDrawingBoardProps> =
           {/* Colors scroll palette */}
           <div 
             ref={colorsScrollRef} 
-            className="flex-1 overflow-x-auto select-none touch-pan-x no-scrollbar ml-[8px] sm:ml-[10px] -mr-2 sm:-mr-2.5 max-w-full py-0.5" 
+            className="flex-1 overflow-x-auto select-none touch-pan-x no-scrollbar ml-[8px] sm:ml-[10px] -mr-2 sm:-mr-2.5 max-w-full py-0.5 rounded-lg border-[1.5px] border-[#6686A6]/75" 
             dir="ltr"
             style={{ scrollbarWidth: 'none' }}
           >
@@ -787,7 +787,7 @@ function ActionBtn({ icon, onClick, className = '', playClickSound = true, dataT
       onPointerDown={handlePointerDown}
       onClick={handleClick}
       data-tools-toggle={dataToolsToggle ? 'true' : undefined}
-      className={`w-[45px] h-[45px] flex items-center justify-center rounded-lg border border-[#FFD334] bg-[#FFC801] text-[#0A1A38] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 transition-[transform,background-color] duration-100 ease-out focus:outline-none select-none touch-manipulation ${className}`}
+      className={`w-[45px] h-[45px] flex items-center justify-center rounded-lg border border-[#FFD334] ring-[1.5px] ring-[#6686A6]/75 bg-[#FFC801] text-[#0A1A38] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 transition-[transform,background-color] duration-100 ease-out focus:outline-none select-none touch-manipulation ${className}`}
     >
       {React.isValidElement(icon) ? React.cloneElement(icon as React.ReactElement<any>, { size: 22, strokeWidth: 2.5 }) : icon}
     </button>
@@ -815,7 +815,7 @@ function SubToolBtn({ icon, active, onClick, className = '', disabled = false, k
       title={title}
       aria-label={ariaLabel || title}
       data-keep-tools-open={keepToolsOpen ? 'true' : undefined}
-      className={`w-11 h-11 flex items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-100 ease-out active:scale-95 touch-manipulation
+      className={`w-11 h-11 flex items-center justify-center rounded-xl border ring-[1.5px] ring-[#6686A6]/75 transition-[transform,background-color,border-color,color] duration-100 ease-out active:scale-95 touch-manipulation
         ${disabled ? 'opacity-40 pointer-events-none' : ''}
         ${active 
           ? 'bg-[#FFC801] border-[#FFD334] text-[#0A1A38] hover:bg-[#EAB308]' 

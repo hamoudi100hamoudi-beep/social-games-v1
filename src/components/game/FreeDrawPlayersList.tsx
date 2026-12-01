@@ -161,7 +161,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                 height: 'var(--row-height)',
                 top: `calc(var(--row-height) * ${i})`,
               }}
-              className="absolute inset-x-0 border-b border-primary-brand/20"
+              className="absolute inset-x-0 border-b-[1.5px] border-[#6686A6]/75"
             />
           ))}
         </div>
