@@ -595,7 +595,7 @@ export const OverlayChatRoom: React.FC<OverlayChatRoomProps> = ({
                    dir="auto"
                    rows={1}
                    placeholder={t('chat.inputPlaceholder')}
-                   className="flex-1 w-full min-w-0 min-h-[40px] max-h-[100px] rounded-xl border-2 border-white/10 bg-black/40 px-3 py-2 text-sm text-white font-bold placeholder-white/30 focus:border-primary-brand outline-none transition-all shadow-inner resize-none overflow-y-auto overscroll-contain touch-pan-y leading-tight select-text ios-input-focus"
+                   className="flex-1 w-full min-w-0 min-h-[40px] max-h-[100px] rounded-[24px] border-2 border-transparent bg-[#09152B] focus:bg-[#0A1A35] px-4 py-2 text-sm sm:text-base text-white font-bold placeholder:text-white/45 focus:border-primary-brand/40 outline-none transition-all duration-200 shadow-sm resize-none overflow-y-auto overscroll-contain touch-pan-y leading-tight select-text ios-input-focus"
                    style={{ height: '40px', WebkitTouchCallout: 'default', WebkitUserSelect: 'text', userSelect: 'text' }}
                    onFocus={handleIOSFocusBypass}
                  />
