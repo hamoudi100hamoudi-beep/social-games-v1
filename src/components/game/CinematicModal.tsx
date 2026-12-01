@@ -76,7 +76,7 @@ export default function CinematicModal({
   titleStrokeColor,
   titleHighlightColor,
 }: CinematicModalProps) {
-  const { t } = useAppTranslation('common');
+  const { t, isRTL } = useAppTranslation('common');
   // 🛡️ Prevent instant closure caused by click bubbling or pointer release from the gesture that opened the modal
   const openTimeRef = React.useRef(0);
   const backdropPointerDownRef = React.useRef(false);
@@ -220,6 +220,7 @@ export default function CinematicModal({
                     id={btn.id}
                     onClick={btn.onClick}
                     className={getButtonStyles(btn)}
+                    style={!isRTL && !arabicDisplay ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}
                   >
                     {btn.icon}
                     {btn.text}

@@ -77,6 +77,7 @@ export default function PlayerProfileModal({
                     onToggleBlock();
                     onClose();
                   }}
+                  style={!isRTL ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}
                   className={`modal-action-button w-full py-[14px] sm:py-[16px] px-4 font-black text-sm sm:text-base cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
                     isBlocked
                       ? "modal-action-primary bg-[#38BDF8] text-white hover:bg-[#0EA5E9]"
@@ -96,6 +97,7 @@ export default function PlayerProfileModal({
                     onToggleVoteKick();
                     onClose();
                   }}
+                  style={!isRTL ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}
                   className={`modal-action-button w-full py-[14px] sm:py-[16px] px-4 font-black text-sm sm:text-base cursor-pointer flex items-center justify-center uppercase tracking-wide gap-2.5 select-none ${
                     alreadyVoted
                       ? "modal-action-primary bg-[#38BDF8] text-white hover:bg-[#0EA5E9]"

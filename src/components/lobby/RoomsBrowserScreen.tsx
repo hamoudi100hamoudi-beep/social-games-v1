@@ -121,10 +121,12 @@ export default function RoomsBrowserScreen({
           type="button"
           onClick={onNewRoomClick}
           dir={isRTL ? 'rtl' : 'ltr'}
-          className="w-[85%] sm:w-[75%] max-w-[320px] mx-auto h-12 [@media(min-height:600px)]:h-14 sm:h-16 bg-[#38BDF8] hover:bg-[#0EA5E9] text-white rounded-[24px] font-black text-base [@media(min-height:600px)]:text-lg sm:text-xl flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-lg"
+          className="modal-action-button modal-action-primary select-none w-[85%] sm:w-[75%] max-w-[320px] mx-auto h-12 [@media(min-height:600px)]:h-14 sm:h-16 bg-[#38BDF8] hover:bg-[#0EA5E9] text-white rounded-[24px] font-black text-base [@media(min-height:600px)]:text-lg sm:text-xl flex items-center justify-center gap-2 cursor-pointer"
         >
           <Plus size={22} strokeWidth={4} />
-          <span>{t('rooms.newRoom')}</span>
+          <span style={!isRTL ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}>
+            {t('rooms.newRoom')}
+          </span>
         </button>
       </div>
     </div>

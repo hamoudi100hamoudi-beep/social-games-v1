@@ -564,14 +564,20 @@ export default function Lobby({ onPlay }: LobbyProps) {
 
           {/* Bottom Rooms button OUTSIDE the white card */}
           <button 
+            type="button"
             onClick={handleGoToRooms}
-            className={`w-[85%] sm:w-[75%] max-w-[320px] mx-auto bg-[#38BDF8] hover:bg-[#0EA5E9] text-white rounded-[24px] font-black flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-lg mt-auto mb-2 shrink-0 ${
+            className={`modal-action-button modal-action-primary select-none w-[85%] sm:w-[75%] max-w-[320px] mx-auto bg-[#38BDF8] hover:bg-[#0EA5E9] text-white rounded-[24px] font-black flex items-center justify-center gap-2 cursor-pointer mt-auto mb-2 shrink-0 ${
               isKeyboardOpen 
                 ? "h-11 text-sm mb-1" 
                 : "h-12 [@media(min-height:600px)]:h-14 sm:h-16 text-base [@media(min-height:600px)]:text-lg sm:text-xl"
             }`}
           >
-            <span dir={isRTL ? 'rtl' : 'ltr'}>{tLobby('home.roomsButton')}</span>
+            <span
+              dir={isRTL ? 'rtl' : 'ltr'}
+              style={!isRTL ? { fontFamily: "'Fredoka', 'Inter', sans-serif" } : undefined}
+            >
+              {tLobby('home.roomsButton')}
+            </span>
           </button>
 
           {/* Language Selector (Start Screen Only) */}

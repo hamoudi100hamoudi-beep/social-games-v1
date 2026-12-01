@@ -47,7 +47,7 @@ export function ChoosingWordOverlay({
               <button
                 type="button"
                 onClick={() => onSelectWord(wordOptions[0])}
-                className="w-[85%] max-w-xs bg-[#FFC801] hover:bg-[#F5B800] active:bg-[#EAB308] border-0 text-[#0A1A38] font-black py-[16px] sm:py-[18px] rounded-full flex items-center justify-center gap-3 shadow-[inset_0_3px_0_rgba(255,246,175,0.75),inset_0_-3px_0_rgba(194,95,0,0.58)] active:scale-95 transition-[transform,background-color] duration-100 ease-out text-lg sm:text-xl cursor-pointer"
+                className="w-[85%] max-w-xs bg-[#FFC801] hover:bg-[#F5B800] active:bg-[#EAB308] border-0 text-[#0A1A38] font-black py-[16px] sm:py-[18px] rounded-full flex items-center justify-center gap-3 shadow-[inset_0_3px_0_rgba(255,246,175,0.75),inset_0_-3px_0_rgba(194,95,0,0.58)] active:scale-95 transition-[transform,background-color] duration-[55ms] active:duration-0 ease-out touch-manipulation text-lg sm:text-xl cursor-pointer"
               >
                 <Pencil fill="none" size={24} strokeWidth={2.5} className="text-[#0A1A38] shrink-0" />
                 <span
@@ -81,7 +81,7 @@ export function ChoosingWordOverlay({
               <button
                 type="button"
                 onClick={() => onSelectWord(wordOptions[1])}
-                className="w-[85%] max-w-xs bg-[#FFC801] hover:bg-[#F5B800] active:bg-[#EAB308] border-0 text-[#0A1A38] font-black py-[16px] sm:py-[18px] rounded-full flex items-center justify-center gap-3 shadow-[inset_0_3px_0_rgba(255,246,175,0.75),inset_0_-3px_0_rgba(194,95,0,0.58)] active:scale-95 transition-[transform,background-color] duration-100 ease-out text-lg sm:text-xl cursor-pointer"
+                className="w-[85%] max-w-xs bg-[#FFC801] hover:bg-[#F5B800] active:bg-[#EAB308] border-0 text-[#0A1A38] font-black py-[16px] sm:py-[18px] rounded-full flex items-center justify-center gap-3 shadow-[inset_0_3px_0_rgba(255,246,175,0.75),inset_0_-3px_0_rgba(194,95,0,0.58)] active:scale-95 transition-[transform,background-color] duration-[55ms] active:duration-0 ease-out touch-manipulation text-lg sm:text-xl cursor-pointer"
               >
                 <Pencil fill="none" size={24} strokeWidth={2.5} className="text-[#0A1A38] shrink-0" />
                 <span

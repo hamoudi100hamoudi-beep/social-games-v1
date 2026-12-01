@@ -32,8 +32,8 @@ export default function RoomInfoModal({
   const { t, isRTL } = useAppTranslation('lobby');
   const { t: tModals } = useAppTranslation('modals');
   const labelStyleClass = isRTL
-    ? 'text-[#8C8AA7] text-xs sm:text-sm font-black mb-1'
-    : 'text-[#8C8AA7] text-xs sm:text-sm font-black uppercase tracking-wider mb-1';
+    ? 'text-[#5C5880] text-[15px] sm:text-[17px] font-black mb-1.5'
+    : 'text-[#5C5880] text-[15px] sm:text-[17px] font-black uppercase tracking-wider mb-1.5';
 
   return (
     <CinematicModal
@@ -41,9 +41,9 @@ export default function RoomInfoModal({
       onClose={onClose}
       titleType="report"
       titleText={tModals('titles.info')}
-      titleTextColor="#38BDF8"
+      titleTextColor="#FFC801"
       titleStrokeColor="#0A1A38"
-      titleHighlightColor="#E0F2FE"
+      titleHighlightColor="#FFF0A3"
       arabicDisplay={isRTL}
       buttons={
         mode === 'view'
@@ -78,7 +78,7 @@ export default function RoomInfoModal({
 
         return (
           <div className="flex flex-col items-center w-full">
-            <h3 dir="auto" className="text-xl sm:text-2xl font-black text-[#2E2882] mb-5 sm:mb-6 text-center leading-tight">
+            <h3 dir="auto" className="text-[22px] sm:text-[26px] font-black text-[#2E2882] mb-5 sm:mb-6 text-center leading-tight">
               {roomDisplayName}
             </h3>
 
@@ -93,17 +93,17 @@ export default function RoomInfoModal({
 
             <div
               dir={isRTL ? 'rtl' : 'ltr'}
-              className="grid grid-cols-2 w-full rounded-2xl bg-white/60 border border-white/80 overflow-hidden mb-2"
+              className="grid grid-cols-2 w-full gap-4 py-1 mb-2"
             >
-              <div className="text-center flex flex-col items-center justify-center min-w-0 py-3.5 sm:py-4 px-2 border-e border-[#2E2882]/10">
+              <div className="text-center flex flex-col items-center justify-center min-w-0 px-2">
                 <div className={labelStyleClass}>{t('roomInfo.players')}</div>
-                <div dir="ltr" className="text-[#2E2882] font-black text-lg sm:text-xl leading-tight">
+                <div dir="ltr" className="text-[#2E2882] font-black text-xl sm:text-2xl leading-tight">
                   {currentCount}/{max}
                 </div>
               </div>
-              <div className="text-center flex flex-col items-center justify-center min-w-0 py-3.5 sm:py-4 px-2">
+              <div className="text-center flex flex-col items-center justify-center min-w-0 px-2">
                 <div className={labelStyleClass}>{t('roomInfo.toWin')}</div>
-                <div dir={isRTL ? 'rtl' : 'ltr'} className="text-[#FB923C] font-black text-lg sm:text-xl leading-tight">
+                <div dir={isRTL ? 'rtl' : 'ltr'} className="text-[#F97316] font-black text-xl sm:text-2xl leading-tight">
                   {config.isFreeDraw ? t('roomInfo.open') : t('roomInfo.points', { count: toWin })}
                 </div>
               </div>
