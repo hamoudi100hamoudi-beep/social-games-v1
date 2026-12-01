@@ -1692,7 +1692,7 @@ export default function ExperimentalGameRoom({
                        `}
           >
           <div
-            className="flex-1 flex flex-col bg-bg-dark-brand rounded-xl sm:rounded-2xl shadow-inner border-[1.5px] border-[#6686A6]/75 overflow-hidden relative"
+            className="flex-1 flex flex-col bg-bg-dark-brand rounded-xl sm:rounded-2xl shadow-inner border-[1.5px] border-[#8291A5]/60 overflow-hidden relative"
             style={{ marginBottom: isInputFocused ? "var(--keyboard-inset, 0px)" : "0px" }}
           >
             {/* Actions Bar */}
@@ -1707,7 +1707,7 @@ export default function ExperimentalGameRoom({
                       disabled={!canReport}
                       onClick={handleReport}
                       title={hasAlreadyReported ? "You reported this draw" : "Report drawing"}
-                      className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center transition-all shadow-md border ring-[1.5px] ring-[#6686A6]/75
+                      className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center transition-all shadow-md border ring-[1.5px] ring-[#8291A5]/60
                         ${canReport
                           ? "bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] border-[#FFE082] text-[#0A1A38] active:scale-95 cursor-pointer"
                           : "bg-[#233B5A] border-[#45617F] text-white cursor-not-allowed"
@@ -1718,7 +1718,7 @@ export default function ExperimentalGameRoom({
                   )}
                   <button 
                     onClick={toggleMute}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#6686A6]/75 bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] relative overflow-hidden"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#8291A5]/60 bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] relative overflow-hidden"
                   >
                     {isMuted ? (
                       <VolumeX size={18} className="text-[#0A1A38] z-10" />
@@ -1732,13 +1732,13 @@ export default function ExperimentalGameRoom({
                   <button
                     type="button"
                     onClick={() => setShowRoomInfo(true)}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#6686A6]/75 cursor-pointer"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#8291A5]/60 cursor-pointer"
                   >
                     <Info size={18} />
                   </button>
                   <button
                     onClick={openChat}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#6686A6]/75 relative"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-all shadow-md border border-[#FFE082] ring-[1.5px] ring-[#8291A5]/60 relative"
                   >
                     <MessageSquare size={18} />
                     {unreadCount > 0 && (
