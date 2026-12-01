@@ -590,13 +590,13 @@ export const OverlayChatRoom: React.FC<OverlayChatRoomProps> = ({
                    onChange={(e) => {
                      setChatInput(e.target.value);
                      e.target.style.height = 'auto'; 
-                     e.target.style.height = `${Math.max(40, e.target.scrollHeight)}px`; 
+                     e.target.style.height = `${Math.max(48, e.target.scrollHeight)}px`; 
                    }}
                    dir="auto"
                    rows={1}
                    placeholder={t('chat.inputPlaceholder')}
-                   className="flex-1 w-full min-w-0 min-h-[40px] max-h-[100px] rounded-[24px] border-2 border-transparent bg-[#09152B] focus:bg-[#0A1A35] px-4 py-2 text-sm sm:text-base text-white font-bold placeholder:text-white/45 focus:border-primary-brand/40 outline-none transition-all duration-200 shadow-sm resize-none overflow-y-auto overscroll-contain touch-pan-y leading-tight select-text ios-input-focus"
-                   style={{ height: '40px', WebkitTouchCallout: 'default', WebkitUserSelect: 'text', userSelect: 'text' }}
+                   className="flex-1 w-full min-w-0 min-h-[48px] max-h-[100px] rounded-[24px] border-2 border-primary-brand/30 bg-[#09152B] focus:bg-[#0A1A35] px-4 py-3 text-sm sm:text-base text-white font-bold placeholder:text-white/45 focus:border-primary-brand/70 outline-none transition-all duration-200 shadow-sm resize-none overflow-y-auto overscroll-contain touch-pan-y leading-tight select-text ios-input-focus"
+                   style={{ height: '48px', WebkitTouchCallout: 'default', WebkitUserSelect: 'text', userSelect: 'text' }}
                    onFocus={handleIOSFocusBypass}
                  />
                  <button 

@@ -159,7 +159,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                 height: 'var(--row-height)',
                 top: `calc(var(--row-height) * ${i})`,
               }}
-              className="absolute inset-x-0 border-b border-primary-brand/10"
+              className="absolute inset-x-0 border-b border-primary-brand/20"
             />
           ))}
         </div>
@@ -201,10 +201,10 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                 <div className="relative shrink-0 mr-1.5 sm:mr-2.5">
                   <div
                     className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-[3px] transition-colors duration-200
-                      ${slot.isEmpty ? 'bg-black/20 border-white/10' : 'bg-bg-dark-brand border-[#94A3B8]'}`}
+                      ${slot.isEmpty ? 'bg-[#0A3157] border-[#4B6F94]/50' : 'bg-bg-dark-brand border-[#94A3B8]'}`}
                   >
                     {slot.isEmpty ? (
-                      <UserIcon size={20} className="text-white/30" />
+                      <UserIcon size={20} className="text-[#BFD7EF]/75" />
                     ) : (
                       <span className="text-2xl sm:text-3xl translate-y-[1px]">{slot.avatar}</span>
                     )}
@@ -220,7 +220,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                 <div className="min-w-0 flex flex-col justify-center pr-1 text-left">
                   <div
                     className={`font-bold text-[13px] sm:text-[15.5px] truncate transition-colors duration-200 leading-tight ${
-                      slot.isEmpty ? 'text-white/40' : 'text-white'
+                      slot.isEmpty ? 'text-white/60' : 'text-white'
                     }`}
                   >
                     {slot.name}

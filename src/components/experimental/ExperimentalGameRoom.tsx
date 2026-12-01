@@ -1692,7 +1692,7 @@ export default function ExperimentalGameRoom({
                        `}
           >
           <div
-            className="flex-1 flex flex-col bg-bg-dark-brand rounded-xl sm:rounded-2xl shadow-inner border border-primary-brand/20 overflow-hidden relative"
+            className="flex-1 flex flex-col bg-bg-dark-brand rounded-xl sm:rounded-2xl shadow-inner border-y border-r border-primary-brand/20 overflow-hidden relative"
             style={{ marginBottom: isInputFocused ? "var(--keyboard-inset, 0px)" : "0px" }}
           >
             {/* Actions Bar */}
@@ -1709,7 +1709,7 @@ export default function ExperimentalGameRoom({
                       title={hasAlreadyReported ? "You reported this draw" : "Report drawing"}
                       className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center transition-all shadow-md border
                         ${canReport
-                          ? "bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] border-[#FFD334] text-[#0A1A38] active:scale-95 cursor-pointer"
+                          ? "bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] border-[#FFE082] text-[#0A1A38] active:scale-95 cursor-pointer"
                           : "bg-[#233B5A] border-[#45617F] text-white cursor-not-allowed"
                         }`}
                     >
@@ -1718,7 +1718,7 @@ export default function ExperimentalGameRoom({
                   )}
                   <button 
                     onClick={toggleMute}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFD334] bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] relative overflow-hidden"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] relative overflow-hidden"
                   >
                     {isMuted ? (
                       <VolumeX size={18} className="text-[#0A1A38] z-10" />
@@ -1732,13 +1732,13 @@ export default function ExperimentalGameRoom({
                   <button
                     type="button"
                     onClick={() => setShowRoomInfo(true)}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFD334] cursor-pointer"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] transition-all shadow-md border border-[#FFE082] cursor-pointer"
                   >
                     <Info size={18} />
                   </button>
                   <button
                     onClick={openChat}
-                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-all shadow-md border border-[#FFD334] relative"
+                    className="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-[#FFC801] hover:bg-[#EAB308] active:bg-[#EAB308] active:scale-95 flex items-center justify-center text-[#0A1A38] font-bold transition-all shadow-md border border-[#FFE082] relative"
                   >
                     <MessageSquare size={18} />
                     {unreadCount > 0 && (
@@ -1850,7 +1850,7 @@ export default function ExperimentalGameRoom({
                                   ? tEvents("guessInput.foundAnswer")
                                   : tEvents("guessInput.placeholder")
                   }
-                  className={`w-full h-12 border-2 border-transparent rounded-[24px] ${isInputFocused || isFreeDraw ? "px-4" : isRTL ? "pl-4 pr-11" : "pl-11 pr-4"} py-[13px] overflow-x-auto whitespace-nowrap text-white font-bold text-sm sm:text-base outline-none transition-all duration-200 shadow-sm ios-input-focus ${isInputDisabled || isFreeDraw ? "bg-[#0A162B] text-white/30 cursor-not-allowed placeholder:text-white/20" : "bg-[#09152B] focus:bg-[#0A1A35] focus:border-primary-brand/40 placeholder:text-white/45"}`}
+                  className={`w-full h-12 border-2 border-transparent rounded-[24px] ${isInputFocused || isFreeDraw ? "px-4" : isRTL ? "pl-4 pr-11" : "pl-11 pr-4"} py-[13px] overflow-x-auto whitespace-nowrap text-white font-bold text-sm sm:text-base outline-none transition-all duration-200 shadow-sm ios-input-focus ${isInputDisabled || isFreeDraw ? `bg-[#0A162B] text-white/30 cursor-not-allowed ${!isFreeDraw && gameState.status === "WAITING" ? "placeholder:text-white/65" : "placeholder:text-white/20"}` : "bg-[#09152B] focus:bg-[#0A1A35] focus:border-primary-brand/40 placeholder:text-white/45"}`}
                   style={{ WebkitTouchCallout: 'default', WebkitUserSelect: 'text', userSelect: 'text' }}
                 />
                 </form>
