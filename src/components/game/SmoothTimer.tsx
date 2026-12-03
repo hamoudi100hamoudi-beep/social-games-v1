@@ -497,9 +497,9 @@ export const SmoothTimer: React.FC<SmoothTimerProps> = React.memo(({
 
   return (
     <div
-      className={`w-full px-1 sm:px-2 py-[2px] sm:py-[3px] shrink-0 flex items-center justify-center ${isFullScreen ? "bg-transparent" : "bg-game-primary-blue"}`}
+      className={`w-full px-1 sm:px-2 py-[3px] sm:py-[4px] shrink-0 flex items-center justify-center ${isFullScreen ? "bg-transparent" : "bg-game-primary-blue"}`}
     >
-      <div className="w-full h-[14px] bg-black/40 border-[1.5px] border-[#8291A5]/60 rounded-full overflow-hidden shadow-inner relative">
+      <div className="w-full h-[12px] bg-black/40 border-[1.5px] border-[#8291A5]/60 rounded-full overflow-hidden shadow-inner relative">
         <div
           ref={barRef}
           className="w-full h-full rounded-full border border-white/40 bg-[#1AD2FF]"

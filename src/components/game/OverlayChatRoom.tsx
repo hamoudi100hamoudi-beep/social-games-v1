@@ -393,7 +393,7 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             <bdi dir="auto">{msg.sender}</bdi>
           </span>
           <div 
-            className="bg-primary-brand px-4 py-2.5 rounded-2xl rounded-tr-sm text-white text-[15px] font-medium shadow-md break-words whitespace-pre-wrap border border-primary-brand-dark"
+            className="bg-[#087A9E] px-4 py-2.5 rounded-2xl rounded-tr-sm text-white text-[15px] font-medium shadow-md break-words whitespace-pre-wrap border border-[#066B8B]"
             dir="auto"
             style={{ unicodeBidi: 'plaintext', textAlign: 'start' }}
           >
