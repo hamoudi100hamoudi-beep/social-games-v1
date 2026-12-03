@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { User as UserIcon, Check, Pencil, EyeOff } from 'lucide-react';
 import { useAppTranslation } from '../../i18n/useAppTranslation';
+import PlayerAvatar, { isIllustratedAvatar } from '../avatar/PlayerAvatar';
 
 const TrophyContainer: React.FC<{ wins: number; isCelebrating?: boolean }> = ({ wins, isCelebrating = false }) => {
   if (wins <= 0) return null;
@@ -448,20 +449,40 @@ export const PlayersSidebar: React.FC<PlayersSidebarProps> = ({
                 }`}
               >
                 {/* Avatar with Gartic Trophy */}
-                <div className="relative shrink-0 mr-1.5 sm:mr-2.5">
-                   <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-[3px] transition-colors duration-200
-                     ${slot.isEmpty ? 'bg-[#0A3157] border-[#4B6F94]/50' : `bg-bg-dark-brand ${borderClass}`}`}>
-                     {slot.isEmpty ? (
-                       <UserIcon size={20} className="text-[#BFD7EF]/75" />
-                     ) : (
-                       <span className="text-2xl sm:text-3xl translate-y-[1px]">{slot.avatar}</span>
-                     )}
-                     {slot.isBlocked && (
-                       <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center pointer-events-none">
-                         <EyeOff className="w-5 h-5 text-white/90" strokeWidth={2.5} />
+                <div className="relative shrink-0 mr-1.5 sm:mr-2.5 overflow-visible">
+                   {(() => {
+                     const isIllustrated = !slot.isEmpty && isIllustratedAvatar(slot.avatar);
+                     const frameColorClass = isCorrectGuesser
+                       ? 'text-[#00E540]'
+                       : isDrawer
+                         ? 'text-primary-brand'
+                         : 'text-[#94A3B8]';
+
+                     return (
+                       <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-200 ${
+                         slot.isEmpty
+                           ? 'bg-[#0A3157] border-[3px] border-[#4B6F94]/50'
+                           : isIllustrated
+                             ? 'overflow-visible'
+                             : `bg-bg-dark-brand border-[3px] ${borderClass}`
+                       }`}>
+                         {slot.isEmpty ? (
+                           <UserIcon size={20} className="text-[#BFD7EF]/75" />
+                         ) : (
+                           <PlayerAvatar
+                             avatar={slot.avatar}
+                             frameColorClass={frameColorClass}
+                             emojiClassName="text-2xl sm:text-3xl translate-y-[1px]"
+                           />
+                         )}
+                         {slot.isBlocked && (
+                           <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center pointer-events-none z-20">
+                             <EyeOff className="w-5 h-5 text-white/90" strokeWidth={2.5} />
+                           </div>
+                         )}
                        </div>
-                     )}
-                   </div>
+                     );
+                   })()}
                    
                    {/* Trophy cup for wins (Gartic style) */}
                    {!slot.isEmpty && (

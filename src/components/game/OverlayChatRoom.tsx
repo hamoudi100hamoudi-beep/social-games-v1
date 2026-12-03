@@ -3,6 +3,7 @@ import { Send, X, Copy } from 'lucide-react';
 import { Trans } from 'react-i18next';
 import { useAppTranslation } from '../../i18n/useAppTranslation';
 import type { StructuredSystemEventMetadata } from '../../types/game';
+import PlayerAvatar, { isIllustratedAvatar } from '../avatar/PlayerAvatar';
 
 export interface ChatMessage extends StructuredSystemEventMetadata {
   id: string;
@@ -412,8 +413,17 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             </button>
           )}
         </div>
-        <div className="w-16 h-16 rounded-full bg-bg-dark-brand border-[3px] border-primary-brand flex items-center justify-center shrink-0 shadow-lg relative bottom-1">
-          <span className="text-4xl translate-y-[1px]">{msg.avatar}</span>
+        <div className={`w-16 h-16 rounded-full flex items-center justify-center shrink-0 relative bottom-1 ${
+          isIllustratedAvatar(msg.avatar)
+            ? 'overflow-visible'
+            : 'bg-bg-dark-brand border-[3px] border-primary-brand shadow-lg'
+        }`}>
+          <PlayerAvatar
+            avatar={msg.avatar}
+            fallback=""
+            frameColorClass="text-primary-brand"
+            emojiClassName="text-4xl translate-y-[1px]"
+          />
         </div>
       </div>
     );
@@ -421,8 +431,17 @@ const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
 
   return (
     <div className="flex justify-start items-end gap-2 w-full animate-message-pop select-none">
-      <div className="w-16 h-16 rounded-full bg-bg-panel-brand border-[3px] border-accent-brand flex items-center justify-center shrink-0 shadow-lg relative bottom-1">
-        <span className="text-4xl translate-y-[1px]">{msg.avatar || '?'}</span>
+      <div className={`w-16 h-16 rounded-full flex items-center justify-center shrink-0 relative bottom-1 ${
+        isIllustratedAvatar(msg.avatar)
+          ? 'overflow-visible'
+          : 'bg-bg-panel-brand border-[3px] border-accent-brand shadow-lg'
+      }`}>
+        <PlayerAvatar
+          avatar={msg.avatar}
+          fallback="?"
+          frameColorClass="text-accent-brand"
+          emojiClassName="text-4xl translate-y-[1px]"
+        />
       </div>
       <div 
         className="flex flex-col items-start max-w-[80%] relative"

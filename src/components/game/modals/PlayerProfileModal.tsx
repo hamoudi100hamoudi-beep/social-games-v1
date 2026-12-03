@@ -2,6 +2,7 @@ import React from "react";
 import { EyeOff, User as UserIcon } from "lucide-react";
 import CinematicModal from "../CinematicModal";
 import { useAppTranslation } from "../../../i18n/useAppTranslation";
+import PlayerAvatar, { isIllustratedAvatar } from "../../avatar/PlayerAvatar";
 
 interface PlayerProfileModalProps {
   isOpen: boolean;
@@ -41,9 +42,18 @@ export default function PlayerProfileModal({
     >
       {playerToRender ? (
         <>
-          {/* Avatar Emoji Frame with Comfortable Dimensions */}
-          <div className="w-24 h-24 sm:w-30 sm:h-30 rounded-full bg-[#ECEBFC] border-2 border-white/80 flex items-center justify-center mx-auto mb-3 sm:mb-4 relative select-none shrink-0">
-            <span className="text-[56px] sm:text-[70px] leading-none mb-0.5">{playerToRender.avatar || "👤"}</span>
+          {/* Avatar Frame with Comfortable Dimensions */}
+          <div className={`w-24 h-24 sm:w-30 sm:h-30 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 relative select-none shrink-0 ${
+            isIllustratedAvatar(playerToRender.avatar)
+              ? "overflow-visible"
+              : "bg-[#ECEBFC] border-2 border-white/80"
+          }`}>
+            <PlayerAvatar
+              avatar={playerToRender.avatar}
+              fallback="👤"
+              frameColorClass="text-[#38BDF8]"
+              emojiClassName="text-[56px] sm:text-[70px] leading-none mb-0.5"
+            />
           </div>
 
           {/* Player Name Card */}

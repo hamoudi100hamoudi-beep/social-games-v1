@@ -11,6 +11,7 @@ import { safeLocalStorage } from '../utils/storage';
 import GameTitle from './game/GameTitle';
 import { ROOM_PRESETS, getRoomConfig } from '../types/game';
 import { useAppTranslation } from '../i18n/useAppTranslation';
+import PlayerAvatar, { isIllustratedAvatar } from './avatar/PlayerAvatar';
 
 
 interface LobbyProps {
@@ -18,6 +19,7 @@ interface LobbyProps {
 }
 
 const AVATARS = [
+  'avatar-01',
   '😂', '😅', '😁', '😙', '😗', '😍', '🙂', '🥲', '☺️', '😌', '🙃', '🤪', '😑', '🤔', '🥺', '🥹', '🫠',
   '🌝', '🌞', '🤠', '🧐', '🤫', '😠', '🥶', '😎', '🥸', '🤡', '👹', '☠️', '👀', '🌹', '🌼', '🌷', '🌺', '🌜', '⭐', '🐨', '❄️', '🐻', '🐺', '🐶', '🐱', '🐯', '🦁', '🐮', '🦊', '🐰', '🐭', '🐹', '🐼', '🐴', '🐧', '🐣', '🐸'
 ];
@@ -765,17 +767,28 @@ export default function Lobby({ onPlay }: LobbyProps) {
                 <Plus size={22} strokeWidth={3.5} />
               </button>
 
-              {allAvatars.map((emoji, idx) => (
-                <button
-                  key={`${emoji}-${idx}`}
-                  type="button"
-                  aria-label={tLobby('avatarGrid.selectAvatar', { emoji })}
-                  onClick={() => { setSelectedEmoji(emoji); setShowAvatarGrid(false); }}
-                  className={`text-3xl h-12 w-12 flex items-center justify-center hover:scale-125 transition-transform ${emoji === selectedEmoji ? 'bg-[#38BDF8]/15 rounded-2xl scale-110 border-2 border-[#38BDF8] font-black shadow-inner' : ''}`}
-                >
-                  {emoji}
-                </button>
-              ))}
+              {allAvatars.map((emoji, idx) => {
+                const isIllustrated = isIllustratedAvatar(emoji);
+                return (
+                  <button
+                    key={`${emoji}-${idx}`}
+                    type="button"
+                    aria-label={tLobby('avatarGrid.selectAvatar', { emoji })}
+                    onClick={() => { setSelectedEmoji(emoji); setShowAvatarGrid(false); }}
+                    className={`h-12 w-12 flex items-center justify-center hover:scale-125 transition-transform overflow-visible ${isIllustrated ? '' : 'text-3xl'} ${emoji === selectedEmoji ? 'bg-[#38BDF8]/15 rounded-2xl scale-110 border-2 border-[#38BDF8] font-black shadow-inner' : ''}`}
+                  >
+                    {isIllustrated ? (
+                      <PlayerAvatar
+                        avatar={emoji}
+                        className="w-10 h-10"
+                        frameColorClass="text-[#38BDF8]"
+                      />
+                    ) : (
+                      emoji
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

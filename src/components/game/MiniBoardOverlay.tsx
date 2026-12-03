@@ -12,6 +12,7 @@ import SkippedSprite from "./SkippedSprite";
 import PartialGuessedSprite from "./PartialGuessedSprite";
 import CanceledTurnSprite from "./CanceledTurnSprite";
 import { useAppTranslation } from "../../i18n/useAppTranslation";
+import PlayerAvatar, { isIllustratedAvatar } from "../avatar/PlayerAvatar";
 
 interface Player {
   id: string;
@@ -315,20 +316,33 @@ export function MiniBoardOverlay({
               className="flex-1 min-h-0 w-full flex items-center justify-center my-0.5 sm:my-2"
               style={CHOOSING_AVATAR_WRAP_STYLE}
             >
-              <div
-                className="h-full w-auto max-h-[72px] sm:max-h-[100px] aspect-square bg-[#FFD13B] border-[3px] sm:border-[5px] border-[#0A2540] rounded-full flex items-center justify-center shadow-lg overflow-hidden"
-                style={CHOOSING_AVATAR_STYLE}
-              >
-                <span className="text-[28px] sm:text-[54px] leading-none" style={CHOOSING_EMOJI_STYLE}>
-                  {
-                    currentPlayers.find(
-                      (p) =>
-                        p.persistentId === gameState.currentDrawerId ||
-                        p.id === gameState.currentDrawerId
-                    )?.avatar
-                  }
-                </span>
-              </div>
+              {(() => {
+                const drawerAvatar = currentPlayers.find(
+                  (p) =>
+                    p.persistentId === gameState.currentDrawerId ||
+                    p.id === gameState.currentDrawerId
+                )?.avatar;
+                const isIllustrated = isIllustratedAvatar(drawerAvatar);
+
+                return (
+                  <div
+                    className={`h-full w-auto max-h-[72px] sm:max-h-[100px] aspect-square rounded-full flex items-center justify-center ${
+                      isIllustrated
+                        ? "overflow-visible"
+                        : "bg-[#FFD13B] border-[3px] sm:border-[5px] border-[#0A2540] shadow-lg overflow-hidden"
+                    }`}
+                    style={CHOOSING_AVATAR_STYLE}
+                  >
+                    <PlayerAvatar
+                      avatar={drawerAvatar}
+                      fallback=""
+                      frameColorClass="text-[#0A2540]"
+                      emojiClassName="text-[28px] sm:text-[54px] leading-none"
+                      emojiStyle={CHOOSING_EMOJI_STYLE}
+                    />
+                  </div>
+                );
+              })()}
             </div>
 
             <div className="w-full shrink-0 pb-0.5 px-1" dir={isRTL ? "rtl" : "ltr"}>
@@ -650,10 +664,20 @@ export function MiniBoardOverlay({
                       <>
                         <div className={`relative mb-0.5 w-fit mx-auto ${getAnimClass("animate-podium-pop")}`} style={{ animationDelay: '2.4s' }}>
                           <div
-                            className={`${restOfPlayers.length > 0 ? "w-9 h-9 sm:w-[88px] sm:h-[88px] text-[18px] sm:text-[46px]" : "w-[46px] h-[46px] sm:w-[102px] sm:h-[102px] text-[23px] sm:text-[54px]"} rounded-full bg-[#E2E8F0] flex items-center justify-center border-[3px] sm:border-[4px] border-[#0A2540] overflow-hidden relative`}
+                            className={`${restOfPlayers.length > 0 ? "w-9 h-9 sm:w-[88px] sm:h-[88px] text-[18px] sm:text-[46px]" : "w-[46px] h-[46px] sm:w-[102px] sm:h-[102px] text-[23px] sm:text-[54px]"} rounded-full flex items-center justify-center relative ${
+                              isIllustratedAvatar(second.avatar)
+                                ? "overflow-visible"
+                                : "bg-[#E2E8F0] border-[3px] sm:border-[4px] border-[#0A2540] overflow-hidden"
+                            }`}
                             style={sizes.sideAvatar}
                           >
-                            <span className="select-none leading-none" style={sizes.sideEmoji}>{second.avatar}</span>
+                            <PlayerAvatar
+                              avatar={second.avatar}
+                              fallback=""
+                              frameColorClass="text-[#0A2540]"
+                              emojiClassName="select-none leading-none"
+                              emojiStyle={sizes.sideEmoji}
+                            />
                           </div>
                           <div
                             className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 sm:-bottom-3.5 z-20 pointer-events-none flex items-center justify-center"
@@ -714,10 +738,20 @@ export function MiniBoardOverlay({
                           </div>
 
                           <div
-                            className={`${restOfPlayers.length > 0 ? "w-[42px] h-[42px] sm:w-[104px] sm:h-[104px] text-[22px] sm:text-[56px]" : "w-14 h-14 sm:w-[120px] sm:h-[120px] text-[28px] sm:text-[66px]"} rounded-full bg-[#FFD13B] flex items-center justify-center border-[3px] sm:border-[5px] border-[#0A2540] overflow-hidden relative group-hover:scale-105 transition-transform duration-300`}
+                            className={`${restOfPlayers.length > 0 ? "w-[42px] h-[42px] sm:w-[104px] sm:h-[104px] text-[22px] sm:text-[56px]" : "w-14 h-14 sm:w-[120px] sm:h-[120px] text-[28px] sm:text-[66px]"} rounded-full flex items-center justify-center relative group-hover:scale-105 transition-transform duration-300 ${
+                              isIllustratedAvatar(first.avatar)
+                                ? "overflow-visible"
+                                : "bg-[#FFD13B] border-[3px] sm:border-[5px] border-[#0A2540] overflow-hidden"
+                            }`}
                             style={sizes.firstAvatar}
                           >
-                            <span className="select-none leading-none" style={sizes.firstEmoji}>{first.avatar}</span>
+                            <PlayerAvatar
+                              avatar={first.avatar}
+                              fallback=""
+                              frameColorClass="text-[#0A2540]"
+                              emojiClassName="select-none leading-none"
+                              emojiStyle={sizes.firstEmoji}
+                            />
                           </div>
                           <div
                             className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 sm:-bottom-4 z-20 pointer-events-none flex items-center justify-center"
@@ -770,10 +804,20 @@ export function MiniBoardOverlay({
                       <>
                         <div className={`relative mb-0.5 w-fit mx-auto ${getAnimClass("animate-podium-pop")}`} style={{ animationDelay: '3.6s' }}>
                           <div
-                            className={`${restOfPlayers.length > 0 ? "w-9 h-9 sm:w-[88px] sm:h-[88px] text-[18px] sm:text-[46px]" : "w-[46px] h-[46px] sm:w-[102px] sm:h-[102px] text-[23px] sm:text-[54px]"} rounded-full bg-[#FFB074] flex items-center justify-center border-[3px] sm:border-[4px] border-[#0A2540] overflow-hidden relative`}
+                            className={`${restOfPlayers.length > 0 ? "w-9 h-9 sm:w-[88px] sm:h-[88px] text-[18px] sm:text-[46px]" : "w-[46px] h-[46px] sm:w-[102px] sm:h-[102px] text-[23px] sm:text-[54px]"} rounded-full flex items-center justify-center relative ${
+                              isIllustratedAvatar(third.avatar)
+                                ? "overflow-visible"
+                                : "bg-[#FFB074] border-[3px] sm:border-[4px] border-[#0A2540] overflow-hidden"
+                            }`}
                             style={sizes.sideAvatar}
                           >
-                            <span className="select-none leading-none" style={sizes.sideEmoji}>{third.avatar}</span>
+                            <PlayerAvatar
+                              avatar={third.avatar}
+                              fallback=""
+                              frameColorClass="text-[#0A2540]"
+                              emojiClassName="select-none leading-none"
+                              emojiStyle={sizes.sideEmoji}
+                            />
                           </div>
                           <div
                             className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 sm:-bottom-3.5 z-20 pointer-events-none flex items-center justify-center"
@@ -839,7 +883,15 @@ export function MiniBoardOverlay({
                         <div key={p.id} className="flex items-center justify-between text-slate-700 bg-white/40 px-1.5 py-0.5 sm:p-1.5 rounded-lg text-[10px] sm:text-xs font-bold border border-slate-100 leading-tight">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="text-slate-400 shrink-0"># {idx + 4}</span>
-                            <span className="shrink-0">{p.avatar}</span>
+                            {isIllustratedAvatar(p.avatar) ? (
+                              <PlayerAvatar
+                                avatar={p.avatar}
+                                className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                                frameColorClass="text-[#0A2540]"
+                              />
+                            ) : (
+                              <span className="shrink-0">{p.avatar}</span>
+                            )}
                             <span className="truncate" dir="auto"><bdi dir="auto">{p.name}</bdi></span>
                           </div>
                           <span

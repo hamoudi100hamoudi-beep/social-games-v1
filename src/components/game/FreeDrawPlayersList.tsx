@@ -1,6 +1,7 @@
 import React from 'react';
 import { User as UserIcon, EyeOff } from 'lucide-react';
 import { useAppTranslation } from '../../i18n/useAppTranslation';
+import PlayerAvatar, { isIllustratedAvatar } from '../avatar/PlayerAvatar';
 
 export interface FreeDrawPlayerSlot {
   id: string;
@@ -200,22 +201,36 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                 }`}
               >
                 {/* Avatar */}
-                <div className="relative shrink-0 mr-1.5 sm:mr-2.5">
-                  <div
-                    className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center border-[3px] transition-colors duration-200
-                      ${slot.isEmpty ? 'bg-[#0A3157] border-[#4B6F94]/50' : 'bg-bg-dark-brand border-[#94A3B8]'}`}
-                  >
-                    {slot.isEmpty ? (
-                      <UserIcon size={20} className="text-[#BFD7EF]/75" />
-                    ) : (
-                      <span className="text-2xl sm:text-3xl translate-y-[1px]">{slot.avatar}</span>
-                    )}
-                    {slot.isBlocked && (
-                      <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center pointer-events-none">
-                        <EyeOff className="w-5 h-5 text-white/90" strokeWidth={2.5} />
+                <div className="relative shrink-0 mr-1.5 sm:mr-2.5 overflow-visible">
+                  {(() => {
+                    const isIllustrated = !slot.isEmpty && isIllustratedAvatar(slot.avatar);
+                    return (
+                      <div
+                        className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-200 ${
+                          slot.isEmpty
+                            ? 'bg-[#0A3157] border-[3px] border-[#4B6F94]/50'
+                            : isIllustrated
+                              ? 'overflow-visible'
+                              : 'bg-bg-dark-brand border-[3px] border-[#94A3B8]'
+                        }`}
+                      >
+                        {slot.isEmpty ? (
+                          <UserIcon size={20} className="text-[#BFD7EF]/75" />
+                        ) : (
+                          <PlayerAvatar
+                            avatar={slot.avatar}
+                            frameColorClass="text-[#94A3B8]"
+                            emojiClassName="text-2xl sm:text-3xl translate-y-[1px]"
+                          />
+                        )}
+                        {slot.isBlocked && (
+                          <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center pointer-events-none z-20">
+                            <EyeOff className="w-5 h-5 text-white/90" strokeWidth={2.5} />
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Info: Name only */}
