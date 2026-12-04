@@ -19,6 +19,12 @@ export interface LayeredAvatarDefinition {
     shirt: string;
     lines: string;
   };
+  hair: {
+    id: string;
+    color: string;
+    fill: string;
+    lines: string;
+  };
 }
 
 export interface ComposedAvatarResult {
@@ -26,13 +32,21 @@ export interface ComposedAvatarResult {
   isFallback: boolean;
 }
 
-export const LAYERED_AVATAR_CANVAS_SIZE = 512;
-export const LAYERED_AVATAR_SOURCE_WIDTH = 491;
-export const LAYERED_AVATAR_SOURCE_HEIGHT = 512;
-export const LAYERED_AVATAR_OFFSET_X = Math.floor(
-  (LAYERED_AVATAR_CANVAS_SIZE - LAYERED_AVATAR_SOURCE_WIDTH) / 2
-);
-export const LAYERED_AVATAR_OFFSET_Y = 0;
+export const LAYERED_AVATAR_CANVAS_WIDTH = 512;
+export const LAYERED_AVATAR_CANVAS_HEIGHT = 647;
+
+export const LAYERED_AVATAR_BASE_WIDTH = 491;
+export const LAYERED_AVATAR_BASE_HEIGHT = 512;
+export const LAYERED_AVATAR_BASE_OFFSET_X = 10;
+export const LAYERED_AVATAR_BASE_OFFSET_Y = 135;
+
+export const LAYERED_AVATAR_HAIR_WIDTH = 491;
+export const LAYERED_AVATAR_HAIR_HEIGHT = 647;
+export const LAYERED_AVATAR_HAIR_OFFSET_X = 10;
+export const LAYERED_AVATAR_HAIR_OFFSET_Y = 0;
+
+export const DEFAULT_HAIR_ID = 'hair-01';
+export const DEFAULT_HAIR_COLOR = '#4A2D1C';
 
 export const STATIC_FALLBACK_AVATAR_SRC = '/assets/avatars/avatar-01.webp';
 
@@ -121,6 +135,12 @@ export const LAYERED_AVATARS: Record<string, LayeredAvatarDefinition> = {
       shirt: '/assets/avatars/avatar-01-layers/avatar-shirt.webp',
       lines: '/assets/avatars/avatar-01-layers/avatar-lines.webp',
     },
+    hair: {
+      id: DEFAULT_HAIR_ID,
+      color: DEFAULT_HAIR_COLOR,
+      fill: '/assets/avatars/avatar-01-layers/avatar-hair-01-fill.webp',
+      lines: '/assets/avatars/avatar-01-layers/avatar-hair-01-lines.webp',
+    },
   },
 };
 
@@ -132,13 +152,13 @@ const MAX_COMPOSED_CACHE_SIZE = 36;
 // Shared image promise cache (each layer URL is decoded once across the app)
 const layerImagePromiseCache = new Map<string, Promise<HTMLImageElement>>();
 
-// Shared LRU cache for composed PNG Blob URLs (keyed by canonical avatar+color key)
+// Shared LRU cache for composed PNG Blob URLs (keyed by hair+avatar+color combination)
 const composedAvatarCache = new Map<string, ComposedAvatarResult>();
 
 // Deduplicate concurrent composition requests for the same key
 const inFlightCompositionCache = new Map<string, Promise<ComposedAvatarResult>>();
 
-// Single reusable pair of 512x512 HTML canvases + serialized execution queue
+// Single reusable pair of 512x647 HTML canvases + serialized execution queue
 let sharedMainCanvas: HTMLCanvasElement | null = null;
 let sharedScratchCanvas: HTMLCanvasElement | null = null;
 let composeMutex: Promise<void> = Promise.resolve();
@@ -204,6 +224,14 @@ export function isLayeredAvatarId(avatar?: string): boolean {
   return parseLayeredAvatarId(avatar) !== null;
 }
 
+function buildCompositionCacheKey(
+  indices: LayeredAvatarIndices,
+  hairId: string,
+  hairColor: string
+): string {
+  return `${hairId}:${hairColor}|${serializeLayeredAvatarId(indices)}`;
+}
+
 function touchCacheEntry(
   key: string,
   value: ComposedAvatarResult
@@ -245,7 +273,12 @@ export function getCachedLayeredAvatar(avatar?: string): ComposedAvatarResult | 
   if (!parsed) {
     return null;
   }
-  const cacheKey = serializeLayeredAvatarId(parsed);
+  const definition = LAYERED_AVATARS[DEFAULT_LAYERED_AVATAR_ID];
+  const cacheKey = buildCompositionCacheKey(
+    parsed,
+    definition.hair.id,
+    definition.hair.color
+  );
   const existing = composedAvatarCache.get(cacheKey);
   if (!existing) {
     return null;
@@ -303,14 +336,14 @@ function getSharedCanvases(): {
 
   if (!sharedMainCanvas) {
     sharedMainCanvas = document.createElement('canvas');
-    sharedMainCanvas.width = LAYERED_AVATAR_CANVAS_SIZE;
-    sharedMainCanvas.height = LAYERED_AVATAR_CANVAS_SIZE;
+    sharedMainCanvas.width = LAYERED_AVATAR_CANVAS_WIDTH;
+    sharedMainCanvas.height = LAYERED_AVATAR_CANVAS_HEIGHT;
   }
 
   if (!sharedScratchCanvas) {
     sharedScratchCanvas = document.createElement('canvas');
-    sharedScratchCanvas.width = LAYERED_AVATAR_CANVAS_SIZE;
-    sharedScratchCanvas.height = LAYERED_AVATAR_CANVAS_SIZE;
+    sharedScratchCanvas.width = LAYERED_AVATAR_CANVAS_WIDTH;
+    sharedScratchCanvas.height = LAYERED_AVATAR_CANVAS_HEIGHT;
   }
 
   const mainCtx = sharedMainCanvas.getContext('2d');
@@ -330,35 +363,47 @@ function getSharedCanvases(): {
 function drawTintedLayer(
   scratchCtx: CanvasRenderingContext2D,
   layerImg: HTMLImageElement,
+  offsetX: number,
+  offsetY: number,
+  width: number,
+  height: number,
   color: string,
-  clipMaskImg?: HTMLImageElement
+  clipMaskImg?: HTMLImageElement,
+  clipOffsetX = offsetX,
+  clipOffsetY = offsetY,
+  clipWidth = width,
+  clipHeight = height
 ): void {
   scratchCtx.globalCompositeOperation = 'source-over';
-  scratchCtx.clearRect(0, 0, LAYERED_AVATAR_CANVAS_SIZE, LAYERED_AVATAR_CANVAS_SIZE);
-
-  // Draw the original 491x512 layer centered horizontally inside 512x512 without scaling
-  scratchCtx.drawImage(
-    layerImg,
-    LAYERED_AVATAR_OFFSET_X,
-    LAYERED_AVATAR_OFFSET_Y,
-    LAYERED_AVATAR_SOURCE_WIDTH,
-    LAYERED_AVATAR_SOURCE_HEIGHT
+  scratchCtx.clearRect(
+    0,
+    0,
+    LAYERED_AVATAR_CANVAS_WIDTH,
+    LAYERED_AVATAR_CANVAS_HEIGHT
   );
+
+  // Place source layer at its exact coordinates without stretching or cropping
+  scratchCtx.drawImage(layerImg, offsetX, offsetY, width, height);
 
   // Replace RGB color while preserving the layer's exact alpha channel & anti-aliased edges
   scratchCtx.globalCompositeOperation = 'source-in';
   scratchCtx.fillStyle = color;
-  scratchCtx.fillRect(0, 0, LAYERED_AVATAR_CANVAS_SIZE, LAYERED_AVATAR_CANVAS_SIZE);
+  scratchCtx.fillRect(
+    0,
+    0,
+    LAYERED_AVATAR_CANVAS_WIDTH,
+    LAYERED_AVATAR_CANVAS_HEIGHT
+  );
 
   // Optionally constrain layer (e.g., shirt) strictly inside the background circle alpha
   if (clipMaskImg) {
     scratchCtx.globalCompositeOperation = 'destination-in';
     scratchCtx.drawImage(
       clipMaskImg,
-      LAYERED_AVATAR_OFFSET_X,
-      LAYERED_AVATAR_OFFSET_Y,
-      LAYERED_AVATAR_SOURCE_WIDTH,
-      LAYERED_AVATAR_SOURCE_HEIGHT
+      clipOffsetX,
+      clipOffsetY,
+      clipWidth,
+      clipHeight
     );
   }
 
@@ -406,8 +451,8 @@ async function preDecodeBlobUrl(blobUrl: string): Promise<void> {
 }
 
 /**
- * Loads and composes the 4-layer avatar for a validated avatar ID or palette indices,
- * returning a cached PNG Blob URL (or static fallback on error).
+ * Loads and composes the 6-layer avatar (4 base + 2 hair) onto a 512x647 transparent
+ * canvas for a validated avatar ID or palette indices, returning a cached PNG Blob URL.
  */
 export function getOrComposeLayeredAvatar(
   avatarOrIndices: string | LayeredAvatarIndices
@@ -425,7 +470,11 @@ export function getOrComposeLayeredAvatar(
   }
 
   const definition = LAYERED_AVATARS[DEFAULT_LAYERED_AVATAR_ID];
-  const cacheKey = serializeLayeredAvatarId(parsed);
+  const cacheKey = buildCompositionCacheKey(
+    parsed,
+    definition.hair.id,
+    definition.hair.color
+  );
   const colors = resolveLayeredAvatarColors(parsed);
 
   const cached = composedAvatarCache.get(cacheKey);
@@ -440,12 +489,15 @@ export function getOrComposeLayeredAvatar(
 
   const workPromise = (async (): Promise<ComposedAvatarResult> => {
     try {
-      const [bgImg, skinImg, shirtImg, linesImg] = await Promise.all([
-        loadLayerImage(definition.layers.background),
-        loadLayerImage(definition.layers.skin),
-        loadLayerImage(definition.layers.shirt),
-        loadLayerImage(definition.layers.lines),
-      ]);
+      const [bgImg, skinImg, shirtImg, linesImg, hairFillImg, hairLinesImg] =
+        await Promise.all([
+          loadLayerImage(definition.layers.background),
+          loadLayerImage(definition.layers.skin),
+          loadLayerImage(definition.layers.shirt),
+          loadLayerImage(definition.layers.lines),
+          loadLayerImage(definition.hair.fill),
+          loadLayerImage(definition.hair.lines),
+        ]);
 
       return await runSerializedComposition(async () => {
         const alreadyComposed = composedAvatarCache.get(cacheKey);
@@ -461,31 +513,86 @@ export function getOrComposeLayeredAvatar(
         const { mainCanvas, mainCtx, scratchCanvas, scratchCtx } = canvases;
 
         mainCtx.globalCompositeOperation = 'source-over';
-        mainCtx.clearRect(0, 0, LAYERED_AVATAR_CANVAS_SIZE, LAYERED_AVATAR_CANVAS_SIZE);
+        mainCtx.clearRect(
+          0,
+          0,
+          LAYERED_AVATAR_CANVAS_WIDTH,
+          LAYERED_AVATAR_CANVAS_HEIGHT
+        );
 
-        // 1. Background circle
-        drawTintedLayer(scratchCtx, bgImg, colors.background);
+        // 1. Background circle (491x512 at X=10, Y=135)
+        drawTintedLayer(
+          scratchCtx,
+          bgImg,
+          LAYERED_AVATAR_BASE_OFFSET_X,
+          LAYERED_AVATAR_BASE_OFFSET_Y,
+          LAYERED_AVATAR_BASE_WIDTH,
+          LAYERED_AVATAR_BASE_HEIGHT,
+          colors.background
+        );
         mainCtx.drawImage(scratchCanvas, 0, 0);
 
-        // 2. Skin (head stays unclipped so it protrudes above the circular frame)
-        drawTintedLayer(scratchCtx, skinImg, colors.skin);
+        // 2. Skin (head remains unclipped above the circular frame)
+        drawTintedLayer(
+          scratchCtx,
+          skinImg,
+          LAYERED_AVATAR_BASE_OFFSET_X,
+          LAYERED_AVATAR_BASE_OFFSET_Y,
+          LAYERED_AVATAR_BASE_WIDTH,
+          LAYERED_AVATAR_BASE_HEIGHT,
+          colors.skin
+        );
         mainCtx.drawImage(scratchCanvas, 0, 0);
 
         // 3. Shirt (clipped to background circle alpha so no stray shirt pixels leak outside)
-        drawTintedLayer(scratchCtx, shirtImg, colors.shirt, bgImg);
+        drawTintedLayer(
+          scratchCtx,
+          shirtImg,
+          LAYERED_AVATAR_BASE_OFFSET_X,
+          LAYERED_AVATAR_BASE_OFFSET_Y,
+          LAYERED_AVATAR_BASE_WIDTH,
+          LAYERED_AVATAR_BASE_HEIGHT,
+          colors.shirt,
+          bgImg
+        );
         mainCtx.drawImage(scratchCanvas, 0, 0);
 
-        // 4. Ink lines (rendered unmodified on top to preserve crisp black line art)
+        // 4. Avatar ink lines (unmodified)
         mainCtx.drawImage(
           linesImg,
-          LAYERED_AVATAR_OFFSET_X,
-          LAYERED_AVATAR_OFFSET_Y,
-          LAYERED_AVATAR_SOURCE_WIDTH,
-          LAYERED_AVATAR_SOURCE_HEIGHT
+          LAYERED_AVATAR_BASE_OFFSET_X,
+          LAYERED_AVATAR_BASE_OFFSET_Y,
+          LAYERED_AVATAR_BASE_WIDTH,
+          LAYERED_AVATAR_BASE_HEIGHT
+        );
+
+        // 5. Hair fill (491x647 at X=10, Y=0, tinted via alpha mask, unclipped)
+        drawTintedLayer(
+          scratchCtx,
+          hairFillImg,
+          LAYERED_AVATAR_HAIR_OFFSET_X,
+          LAYERED_AVATAR_HAIR_OFFSET_Y,
+          LAYERED_AVATAR_HAIR_WIDTH,
+          LAYERED_AVATAR_HAIR_HEIGHT,
+          definition.hair.color
+        );
+        mainCtx.drawImage(scratchCanvas, 0, 0);
+
+        // 6. Hair ink lines (491x647 at X=10, Y=0, unmodified)
+        mainCtx.drawImage(
+          hairLinesImg,
+          LAYERED_AVATAR_HAIR_OFFSET_X,
+          LAYERED_AVATAR_HAIR_OFFSET_Y,
+          LAYERED_AVATAR_HAIR_WIDTH,
+          LAYERED_AVATAR_HAIR_HEIGHT
         );
 
         const pngBlob = await canvasToPngBlob(mainCanvas);
-        if (!pngBlob || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+        if (
+          !pngBlob ||
+          typeof URL === 'undefined' ||
+          typeof URL.createObjectURL !== 'function'
+        ) {
           return { src: STATIC_FALLBACK_AVATAR_SRC, isFallback: true };
         }
 

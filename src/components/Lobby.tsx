@@ -764,7 +764,7 @@ export default function Lobby({ onPlay }: LobbyProps) {
                 <X size={18} strokeWidth={3} />
               </button>
             </div>
-            <div className="grid grid-cols-6 gap-2 overflow-y-auto max-h-[300px] sm:max-h-[400px] no-scrollbar">
+            <div className="grid grid-cols-6 gap-2 pt-2 overflow-y-auto max-h-[300px] sm:max-h-[400px] no-scrollbar">
               {/* Add Custom Emoji Button as First Grid Item */}
               <button
                 type="button"

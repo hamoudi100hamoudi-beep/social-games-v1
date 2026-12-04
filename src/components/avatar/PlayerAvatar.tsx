@@ -25,9 +25,9 @@ const LAYERED_IMAGE_STYLE_THIN: React.CSSProperties = {
   left: '50%',
   top: '50%',
   width: '99.5%',
-  height: '99.5%',
+  height: 'auto',
   maxWidth: 'none',
-  transform: 'translate(-50%, -52.05%)',
+  transform: 'translate(-50%, -62.05%)',
 };
 
 const STATIC_IMAGE_STYLE_PODIUM: React.CSSProperties = {
@@ -45,9 +45,9 @@ const LAYERED_IMAGE_STYLE_PODIUM: React.CSSProperties = {
   left: '50%',
   top: '50%',
   width: '96.5%',
-  height: '96.5%',
+  height: 'auto',
   maxWidth: 'none',
-  transform: 'translate(-50%, -52.05%)',
+  transform: 'translate(-50%, -62.05%)',
 };
 
 export function isIllustratedAvatar(avatar?: string): boolean {

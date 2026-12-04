@@ -111,7 +111,7 @@ export default function AvatarCustomizerScreen({
       </div>
 
       {/* Top Large Avatar Preview Stage */}
-      <div className="w-full flex items-center justify-center pt-4 pb-5 sm:pt-5 sm:pb-6 shrink-0 overflow-visible">
+      <div className="w-full flex items-center justify-center pt-6 pb-4 sm:pt-7 sm:pb-5 shrink-0 overflow-visible">
         <div className="w-32 h-32 [@media(min-height:680px)]:w-36 [@media(min-height:680px)]:h-36 sm:w-44 sm:h-44 rounded-full flex items-center justify-center relative overflow-visible">
           <PlayerAvatar
             avatar={previewAvatarId}
