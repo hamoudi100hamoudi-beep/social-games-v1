@@ -4,6 +4,8 @@ import {
   getCachedLayeredAvatar,
   getOrComposeLayeredAvatar,
   isLayeredAvatarId,
+  releaseComposedAvatarUrl,
+  retainComposedAvatarUrl,
 } from './avatarLayerComposer';
 
 const ILLUSTRATED_AVATARS: Record<string, string> = {
@@ -82,8 +84,8 @@ interface PlayerAvatarProps {
 /**
  * Unified Avatar Renderer:
  * - For static illustrated WebP avatars ("avatar-01"), preserves existing alignment (50%, 53.5%).
- * - For layered illustrated avatars ("avatar-01-layered" or "a1:XX-YY-ZZ"), uses the shared
- *   Canvas Blob URL cache with double-buffered swapping so color changes never flicker.
+ * - For layered illustrated avatars ("avatar-01-layered", "a1:XX-YY-ZZ", or "a1:XX-YY-ZZ-HR-HC"),
+ *   uses the shared Canvas Blob URL cache with double-buffered swapping so changes never flicker.
  * - For legacy/custom emojis, preserves existing text rendering without alteration.
  */
 export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
@@ -159,6 +161,27 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
       setDisplayedResult(activeTarget);
     }
   }, [activeTarget, displayedResult]);
+
+  const activeDisplayedSrc =
+    isLayered && displayedResult && !displayedResult.isFallback ? displayedResult.src : null;
+  const activeTargetSrc =
+    isLayered && activeTarget && !activeTarget.isFallback ? activeTarget.src : null;
+
+  useEffect(() => {
+    if (!activeDisplayedSrc) return;
+    retainComposedAvatarUrl(activeDisplayedSrc);
+    return () => {
+      releaseComposedAvatarUrl(activeDisplayedSrc);
+    };
+  }, [activeDisplayedSrc]);
+
+  useEffect(() => {
+    if (!activeTargetSrc) return;
+    retainComposedAvatarUrl(activeTargetSrc);
+    return () => {
+      releaseComposedAvatarUrl(activeTargetSrc);
+    };
+  }, [activeTargetSrc]);
 
   if (isStaticIllustrated && avatar) {
     return (

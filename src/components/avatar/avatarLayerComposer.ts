@@ -1,13 +1,26 @@
+import {
+  DEFAULT_HAIR_CODE,
+  DEFAULT_HAIR_COLOR_INDEX,
+  HAIR_PALETTE,
+  HairCatalogItem,
+  getHairByCode,
+  isValidHairColorIndex,
+  resolveHairColor,
+} from './hairCatalog';
+
 export interface LayeredAvatarColors {
   background: string;
   skin: string;
   shirt: string;
+  hair: string;
 }
 
 export interface LayeredAvatarIndices {
   bgIdx: number;
   skinIdx: number;
   shirtIdx: number;
+  hairCode: string;
+  hairColorIdx: number;
 }
 
 export interface LayeredAvatarDefinition {
@@ -17,12 +30,6 @@ export interface LayeredAvatarDefinition {
     background: string;
     skin: string;
     shirt: string;
-    lines: string;
-  };
-  hair: {
-    id: string;
-    color: string;
-    fill: string;
     lines: string;
   };
 }
@@ -46,7 +53,7 @@ export const LAYERED_AVATAR_HAIR_OFFSET_X = 10;
 export const LAYERED_AVATAR_HAIR_OFFSET_Y = 0;
 
 export const DEFAULT_HAIR_ID = 'hair-01';
-export const DEFAULT_HAIR_COLOR = '#4A2D1C';
+export const DEFAULT_HAIR_COLOR = HAIR_PALETTE[DEFAULT_HAIR_COLOR_INDEX];
 
 export const STATIC_FALLBACK_AVATAR_SRC = '/assets/avatars/avatar-01.webp';
 
@@ -55,6 +62,8 @@ export const DEFAULT_LAYERED_INDICES: LayeredAvatarIndices = {
   bgIdx: 0,
   skinIdx: 0,
   shirtIdx: 0,
+  hairCode: DEFAULT_HAIR_CODE,
+  hairColorIdx: DEFAULT_HAIR_COLOR_INDEX,
 };
 
 /**
@@ -115,13 +124,14 @@ export const SHIRT_PALETTE = [
   '#334155', // 14 - Charcoal slate
 ] as const;
 
-export const FIRST_VISIT_DEFAULT_AVATAR = 'a1:08-00-01';
+export const FIRST_VISIT_DEFAULT_AVATAR = 'a1:08-00-01-01-00';
 
 export const LAYERED_AVATAR_PRESETS: Record<string, LayeredAvatarColors> = {
   experimentalDefault: {
     background: BG_PALETTE[0],
     skin: SKIN_PALETTE[0],
     shirt: SHIRT_PALETTE[0],
+    hair: DEFAULT_HAIR_COLOR,
   },
 };
 
@@ -135,36 +145,83 @@ export const LAYERED_AVATARS: Record<string, LayeredAvatarDefinition> = {
       shirt: '/assets/avatars/avatar-01-layers/avatar-shirt.webp',
       lines: '/assets/avatars/avatar-01-layers/avatar-lines.webp',
     },
-    hair: {
-      id: DEFAULT_HAIR_ID,
-      color: DEFAULT_HAIR_COLOR,
-      fill: '/assets/avatars/avatar-01-layers/avatar-hair-01-fill.webp',
-      lines: '/assets/avatars/avatar-01-layers/avatar-hair-01-lines.webp',
-    },
   },
 };
 
-const COMPACT_AVATAR_ID_REGEX = /^a1:(\d{2})-(\d{2})-(\d{2})$/;
+// Supports both legacy 3-part ("a1:BG-SK-SH") and 5-part ("a1:BG-SK-SH-HR-HC") IDs.
+const COMPACT_AVATAR_ID_REGEX = /^a1:(\d{2})-(\d{2})-(\d{2})(?:-(\d{2})-(\d{2}))?$/;
 
-// Bounded LRU cache size for composed Blob URLs to prevent unbounded memory growth
+// Bounded LRU cache size for composed Blob URLs
 const MAX_COMPOSED_CACHE_SIZE = 36;
 
-// Shared image promise cache (each layer URL is decoded once across the app)
+// Bounded fallback thumbnail cache (used only if CSS mask-image is unsupported)
+const MAX_FALLBACK_HAIR_THUMB_CACHE_SIZE = 24;
+const HAIR_FALLBACK_THUMB_WIDTH = 192;
+const HAIR_FALLBACK_THUMB_HEIGHT = 243;
+
+// Shared image promise cache (each layer URL is loaded & decoded once across the app)
 const layerImagePromiseCache = new Map<string, Promise<HTMLImageElement>>();
 
-// Shared LRU cache for composed PNG Blob URLs (keyed by hair+avatar+color combination)
+// Shared LRU cache for composed PNG Blob URLs
 const composedAvatarCache = new Map<string, ComposedAvatarResult>();
 
 // Deduplicate concurrent composition requests for the same key
 const inFlightCompositionCache = new Map<string, Promise<ComposedAvatarResult>>();
 
+// Active ref-counting + deferred revocation so live <img> URLs are never revoked early
+const activeBlobRefCounts = new Map<string, number>();
+const pendingRevokeBlobUrls = new Set<string>();
+
+// Fallback thumbnail cache & dedupe map (only populated when CSS mask is unsupported)
+const hairThumbFallbackCache = new Map<string, string>();
+const hairThumbFallbackInFlight = new Map<string, Promise<string | null>>();
+
 // Single reusable pair of 512x647 HTML canvases + serialized execution queue
 let sharedMainCanvas: HTMLCanvasElement | null = null;
 let sharedScratchCanvas: HTMLCanvasElement | null = null;
+let sharedThumbCanvas: HTMLCanvasElement | null = null;
 let composeMutex: Promise<void> = Promise.resolve();
 
 function padTwoDigits(index: number): string {
   return index.toString().padStart(2, '0');
+}
+
+function revokeBlobUrlSafely(src: string): void {
+  if (
+    typeof URL !== 'undefined' &&
+    typeof URL.revokeObjectURL === 'function' &&
+    src.startsWith('blob:')
+  ) {
+    try {
+      URL.revokeObjectURL(src);
+    } catch {
+      // Ignore revoke errors
+    }
+  }
+}
+
+export function retainComposedAvatarUrl(src?: string | null): void {
+  if (!src || !src.startsWith('blob:')) {
+    return;
+  }
+  pendingRevokeBlobUrls.delete(src);
+  activeBlobRefCounts.set(src, (activeBlobRefCounts.get(src) ?? 0) + 1);
+}
+
+export function releaseComposedAvatarUrl(src?: string | null): void {
+  if (!src || !src.startsWith('blob:')) {
+    return;
+  }
+  const current = activeBlobRefCounts.get(src) ?? 0;
+  if (current <= 1) {
+    activeBlobRefCounts.delete(src);
+    if (pendingRevokeBlobUrls.has(src)) {
+      pendingRevokeBlobUrls.delete(src);
+      revokeBlobUrlSafely(src);
+    }
+  } else {
+    activeBlobRefCounts.set(src, current - 1);
+  }
 }
 
 export function serializeLayeredAvatarId(indices: LayeredAvatarIndices): string {
@@ -174,8 +231,13 @@ export function serializeLayeredAvatarId(indices: LayeredAvatarIndices): string 
     indices.skinIdx >= 0 && indices.skinIdx < SKIN_PALETTE.length ? indices.skinIdx : 0;
   const safeShirt =
     indices.shirtIdx >= 0 && indices.shirtIdx < SHIRT_PALETTE.length ? indices.shirtIdx : 0;
+  const validHair = getHairByCode(indices.hairCode);
+  const safeHairCode = validHair ? validHair.code : DEFAULT_HAIR_CODE;
+  const safeHairColor = isValidHairColorIndex(indices.hairColorIdx)
+    ? indices.hairColorIdx
+    : DEFAULT_HAIR_COLOR_INDEX;
 
-  return `a1:${padTwoDigits(safeBg)}-${padTwoDigits(safeSkin)}-${padTwoDigits(safeShirt)}`;
+  return `a1:${padTwoDigits(safeBg)}-${padTwoDigits(safeSkin)}-${padTwoDigits(safeShirt)}-${safeHairCode}-${padTwoDigits(safeHairColor)}`;
 }
 
 export function parseLayeredAvatarId(avatar?: string): LayeredAvatarIndices | null {
@@ -207,7 +269,30 @@ export function parseLayeredAvatarId(avatar?: string): LayeredAvatarIndices | nu
     return null;
   }
 
-  return { bgIdx, skinIdx, shirtIdx };
+  // Legacy 3-part format defaults to hair-01 and default dark brown color
+  if (match[4] === undefined || match[5] === undefined) {
+    return {
+      bgIdx,
+      skinIdx,
+      shirtIdx,
+      hairCode: DEFAULT_HAIR_CODE,
+      hairColorIdx: DEFAULT_HAIR_COLOR_INDEX,
+    };
+  }
+
+  const hairItem = getHairByCode(match[4]);
+  const hairColorIdx = Number.parseInt(match[5], 10);
+  if (!hairItem || !isValidHairColorIndex(hairColorIdx)) {
+    return null;
+  }
+
+  return {
+    bgIdx,
+    skinIdx,
+    shirtIdx,
+    hairCode: hairItem.code,
+    hairColorIdx,
+  };
 }
 
 export function resolveLayeredAvatarColors(
@@ -217,6 +302,7 @@ export function resolveLayeredAvatarColors(
     background: BG_PALETTE[indices.bgIdx] ?? BG_PALETTE[0],
     skin: SKIN_PALETTE[indices.skinIdx] ?? SKIN_PALETTE[0],
     shirt: SHIRT_PALETTE[indices.shirtIdx] ?? SHIRT_PALETTE[0],
+    hair: resolveHairColor(indices.hairColorIdx),
   };
 }
 
@@ -224,12 +310,38 @@ export function isLayeredAvatarId(avatar?: string): boolean {
   return parseLayeredAvatarId(avatar) !== null;
 }
 
+function resolveHairForIndices(indices: LayeredAvatarIndices): HairCatalogItem {
+  return (
+    getHairByCode(indices.hairCode) ??
+    getHairByCode(DEFAULT_HAIR_CODE) ?? {
+      id: DEFAULT_HAIR_ID,
+      code: DEFAULT_HAIR_CODE,
+      labelKey: 'customizer.hairs.hair01',
+      fillSrc: '/assets/avatars/avatar-01-layers/avatar-hair-01-fill.webp',
+      linesSrc: '/assets/avatars/avatar-01-layers/avatar-hair-01-lines.webp',
+      order: 1,
+      defaultColorIdx: DEFAULT_HAIR_COLOR_INDEX,
+    }
+  );
+}
+
 function buildCompositionCacheKey(
   indices: LayeredAvatarIndices,
-  hairId: string,
+  hair: HairCatalogItem,
   hairColor: string
 ): string {
-  return `${hairId}:${hairColor}|${serializeLayeredAvatarId(indices)}`;
+  const safeBg = padTwoDigits(
+    indices.bgIdx >= 0 && indices.bgIdx < BG_PALETTE.length ? indices.bgIdx : 0
+  );
+  const safeSkin = padTwoDigits(
+    indices.skinIdx >= 0 && indices.skinIdx < SKIN_PALETTE.length ? indices.skinIdx : 0
+  );
+  const safeShirt = padTwoDigits(
+    indices.shirtIdx >= 0 && indices.shirtIdx < SHIRT_PALETTE.length ? indices.shirtIdx : 0
+  );
+  const hasHairVisual = Boolean(hair.fillSrc || hair.linesSrc);
+  const hairPart = hasHairVisual ? `${hair.id}:${hairColor}` : hair.id;
+  return `${hairPart}|${safeBg}-${safeSkin}-${safeShirt}`;
 }
 
 function touchCacheEntry(
@@ -252,17 +364,11 @@ function setCacheEntry(key: string, value: ComposedAvatarResult): void {
     if (oldestKey === undefined) break;
     const oldestValue = composedAvatarCache.get(oldestKey);
     composedAvatarCache.delete(oldestKey);
-    if (
-      oldestValue &&
-      !oldestValue.isFallback &&
-      oldestValue.src.startsWith('blob:') &&
-      typeof URL !== 'undefined' &&
-      typeof URL.revokeObjectURL === 'function'
-    ) {
-      try {
-        URL.revokeObjectURL(oldestValue.src);
-      } catch {
-        // Ignore revoke errors
+    if (oldestValue && !oldestValue.isFallback && oldestValue.src.startsWith('blob:')) {
+      if ((activeBlobRefCounts.get(oldestValue.src) ?? 0) > 0) {
+        pendingRevokeBlobUrls.add(oldestValue.src);
+      } else {
+        revokeBlobUrlSafely(oldestValue.src);
       }
     }
   }
@@ -273,12 +379,9 @@ export function getCachedLayeredAvatar(avatar?: string): ComposedAvatarResult | 
   if (!parsed) {
     return null;
   }
-  const definition = LAYERED_AVATARS[DEFAULT_LAYERED_AVATAR_ID];
-  const cacheKey = buildCompositionCacheKey(
-    parsed,
-    definition.hair.id,
-    definition.hair.color
-  );
+  const hair = resolveHairForIndices(parsed);
+  const hairColor = resolveHairColor(parsed.hairColorIdx);
+  const cacheKey = buildCompositionCacheKey(parsed, hair, hairColor);
   const existing = composedAvatarCache.get(cacheKey);
   if (!existing) {
     return null;
@@ -410,9 +513,7 @@ function drawTintedLayer(
   scratchCtx.globalCompositeOperation = 'source-over';
 }
 
-function runSerializedComposition(
-  task: () => Promise<ComposedAvatarResult>
-): Promise<ComposedAvatarResult> {
+function runSerializedComposition<T>(task: () => Promise<T>): Promise<T> {
   const next = composeMutex.then(task, task);
   composeMutex = next.then(
     () => undefined,
@@ -451,8 +552,102 @@ async function preDecodeBlobUrl(blobUrl: string): Promise<void> {
 }
 
 /**
- * Loads and composes the 6-layer avatar (4 base + 2 hair) onto a 512x647 transparent
- * canvas for a validated avatar ID or palette indices, returning a cached PNG Blob URL.
+ * Fallback helper ONLY for browsers that lack CSS mask-image / -webkit-mask-image support.
+ * Renders compact tinted hair fill + ink lines into a bounded data-URL cache without
+ * touching `composedAvatarCache`.
+ */
+export function getOrComposeHairThumbnailFallback(
+  hair: HairCatalogItem,
+  hairColor: string
+): Promise<string | null> {
+  if (!hair.fillSrc && !hair.linesSrc) {
+    return Promise.resolve(null);
+  }
+
+  const cacheKey = `${hair.id}:${hairColor}`;
+  const cached = hairThumbFallbackCache.get(cacheKey);
+  if (cached) {
+    hairThumbFallbackCache.delete(cacheKey);
+    hairThumbFallbackCache.set(cacheKey, cached);
+    return Promise.resolve(cached);
+  }
+
+  const inFlight = hairThumbFallbackInFlight.get(cacheKey);
+  if (inFlight) {
+    return inFlight;
+  }
+
+  const work = (async (): Promise<string | null> => {
+    try {
+      const [fillImg, linesImg] = await Promise.all([
+        hair.fillSrc ? loadLayerImage(hair.fillSrc) : Promise.resolve(null),
+        hair.linesSrc ? loadLayerImage(hair.linesSrc) : Promise.resolve(null),
+      ]);
+
+      return await runSerializedComposition(async () => {
+        const alreadyCached = hairThumbFallbackCache.get(cacheKey);
+        if (alreadyCached) {
+          return alreadyCached;
+        }
+        if (typeof document === 'undefined') {
+          return null;
+        }
+        if (!sharedThumbCanvas) {
+          sharedThumbCanvas = document.createElement('canvas');
+          sharedThumbCanvas.width = HAIR_FALLBACK_THUMB_WIDTH;
+          sharedThumbCanvas.height = HAIR_FALLBACK_THUMB_HEIGHT;
+        }
+        const ctx = sharedThumbCanvas.getContext('2d');
+        if (!ctx) {
+          return null;
+        }
+
+        const scaleX = HAIR_FALLBACK_THUMB_WIDTH / LAYERED_AVATAR_CANVAS_WIDTH;
+        const scaleY = HAIR_FALLBACK_THUMB_HEIGHT / LAYERED_AVATAR_CANVAS_HEIGHT;
+        const dx = LAYERED_AVATAR_HAIR_OFFSET_X * scaleX;
+        const dy = LAYERED_AVATAR_HAIR_OFFSET_Y * scaleY;
+        const dw = LAYERED_AVATAR_HAIR_WIDTH * scaleX;
+        const dh = LAYERED_AVATAR_HAIR_HEIGHT * scaleY;
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, HAIR_FALLBACK_THUMB_WIDTH, HAIR_FALLBACK_THUMB_HEIGHT);
+
+        if (fillImg) {
+          ctx.drawImage(fillImg, dx, dy, dw, dh);
+          ctx.globalCompositeOperation = 'source-in';
+          ctx.fillStyle = hairColor;
+          ctx.fillRect(0, 0, HAIR_FALLBACK_THUMB_WIDTH, HAIR_FALLBACK_THUMB_HEIGHT);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        if (linesImg) {
+          ctx.drawImage(linesImg, dx, dy, dw, dh);
+        }
+
+        const dataUrl = sharedThumbCanvas.toDataURL('image/png');
+        hairThumbFallbackCache.set(cacheKey, dataUrl);
+        while (hairThumbFallbackCache.size > MAX_FALLBACK_HAIR_THUMB_CACHE_SIZE) {
+          const oldest = hairThumbFallbackCache.keys().next().value;
+          if (oldest === undefined) break;
+          hairThumbFallbackCache.delete(oldest);
+        }
+        return dataUrl;
+      });
+    } catch {
+      return null;
+    } finally {
+      hairThumbFallbackInFlight.delete(cacheKey);
+    }
+  })();
+
+  hairThumbFallbackInFlight.set(cacheKey, work);
+  return work;
+}
+
+/**
+ * Loads and composes the layered avatar onto a 512x647 transparent canvas
+ * (1. Background, 2. Skin, 3. Shirt, 4. Avatar Ink, 5. Hair Fill, 6. Hair Ink),
+ * returning a cached PNG Blob URL.
  */
 export function getOrComposeLayeredAvatar(
   avatarOrIndices: string | LayeredAvatarIndices
@@ -470,12 +665,9 @@ export function getOrComposeLayeredAvatar(
   }
 
   const definition = LAYERED_AVATARS[DEFAULT_LAYERED_AVATAR_ID];
-  const cacheKey = buildCompositionCacheKey(
-    parsed,
-    definition.hair.id,
-    definition.hair.color
-  );
+  const hair = resolveHairForIndices(parsed);
   const colors = resolveLayeredAvatarColors(parsed);
+  const cacheKey = buildCompositionCacheKey(parsed, hair, colors.hair);
 
   const cached = composedAvatarCache.get(cacheKey);
   if (cached) {
@@ -495,8 +687,8 @@ export function getOrComposeLayeredAvatar(
           loadLayerImage(definition.layers.skin),
           loadLayerImage(definition.layers.shirt),
           loadLayerImage(definition.layers.lines),
-          loadLayerImage(definition.hair.fill),
-          loadLayerImage(definition.hair.lines),
+          hair.fillSrc ? loadLayerImage(hair.fillSrc) : Promise.resolve(null),
+          hair.linesSrc ? loadLayerImage(hair.linesSrc) : Promise.resolve(null),
         ]);
 
       return await runSerializedComposition(async () => {
@@ -567,25 +759,29 @@ export function getOrComposeLayeredAvatar(
         );
 
         // 5. Hair fill (491x647 at X=10, Y=0, tinted via alpha mask, unclipped)
-        drawTintedLayer(
-          scratchCtx,
-          hairFillImg,
-          LAYERED_AVATAR_HAIR_OFFSET_X,
-          LAYERED_AVATAR_HAIR_OFFSET_Y,
-          LAYERED_AVATAR_HAIR_WIDTH,
-          LAYERED_AVATAR_HAIR_HEIGHT,
-          definition.hair.color
-        );
-        mainCtx.drawImage(scratchCanvas, 0, 0);
+        if (hairFillImg) {
+          drawTintedLayer(
+            scratchCtx,
+            hairFillImg,
+            LAYERED_AVATAR_HAIR_OFFSET_X,
+            LAYERED_AVATAR_HAIR_OFFSET_Y,
+            LAYERED_AVATAR_HAIR_WIDTH,
+            LAYERED_AVATAR_HAIR_HEIGHT,
+            colors.hair
+          );
+          mainCtx.drawImage(scratchCanvas, 0, 0);
+        }
 
         // 6. Hair ink lines (491x647 at X=10, Y=0, unmodified)
-        mainCtx.drawImage(
-          hairLinesImg,
-          LAYERED_AVATAR_HAIR_OFFSET_X,
-          LAYERED_AVATAR_HAIR_OFFSET_Y,
-          LAYERED_AVATAR_HAIR_WIDTH,
-          LAYERED_AVATAR_HAIR_HEIGHT
-        );
+        if (hairLinesImg) {
+          mainCtx.drawImage(
+            hairLinesImg,
+            LAYERED_AVATAR_HAIR_OFFSET_X,
+            LAYERED_AVATAR_HAIR_OFFSET_Y,
+            LAYERED_AVATAR_HAIR_WIDTH,
+            LAYERED_AVATAR_HAIR_HEIGHT
+          );
+        }
 
         const pngBlob = await canvasToPngBlob(mainCanvas);
         if (
