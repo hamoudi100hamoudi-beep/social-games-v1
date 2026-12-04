@@ -4,15 +4,21 @@ export interface LayeredAvatarColors {
   shirt: string;
 }
 
+export interface LayeredAvatarIndices {
+  bgIdx: number;
+  skinIdx: number;
+  shirtIdx: number;
+}
+
 export interface LayeredAvatarDefinition {
   id: string;
+  compactPrefix: string;
   layers: {
     background: string;
     skin: string;
     shirt: string;
     lines: string;
   };
-  defaultColors: LayeredAvatarColors;
 }
 
 export interface ComposedAvatarResult {
@@ -30,35 +36,103 @@ export const LAYERED_AVATAR_OFFSET_Y = 0;
 
 export const STATIC_FALLBACK_AVATAR_SRC = '/assets/avatars/avatar-01.webp';
 
+export const DEFAULT_LAYERED_AVATAR_ID = 'avatar-01-layered';
+export const DEFAULT_LAYERED_INDICES: LayeredAvatarIndices = {
+  bgIdx: 0,
+  skinIdx: 0,
+  shirtIdx: 0,
+};
+
 /**
- * Centralized color presets and layer definitions for customizable avatars.
- * Additional presets or customizable color options can be added here later.
+ * Curated, centralized color palettes (index 0 matches initial experimental colors).
+ * Only colors from these palettes can be selected or rendered.
  */
+export const BG_PALETTE = [
+  '#3B9FCB', // 00 - Default sky ocean
+  '#38BDF8', // 01 - Bright cyan
+  '#60A5FA', // 02 - Cornflower blue
+  '#6366F1', // 03 - Indigo
+  '#8B5CF6', // 04 - Violet
+  '#A855F7', // 05 - Purple
+  '#EC4899', // 06 - Pink
+  '#F43F5E', // 07 - Coral rose
+  '#FFA94D', // 08 - Warm orange (first-visit default)
+  '#FACC15', // 09 - Sunny yellow
+  '#4ADE80', // 10 - Mint green
+  '#10B981', // 11 - Emerald
+  '#14B8A6', // 12 - Teal
+  '#64748B', // 13 - Slate
+  '#334155', // 14 - Deep slate
+] as const;
+
+export const SKIN_PALETTE = [
+  '#EFC29F', // 00 - Default warm peach
+  '#FDE2D0', // 01 - Porcelain
+  '#F8D5C2', // 02 - Fair warm
+  '#F5C6A5', // 03 - Light beige
+  '#ECC09B', // 04 - Light golden
+  '#E5B28A', // 05 - Medium peach
+  '#DDA375', // 06 - Warm tan
+  '#CE9367', // 07 - Caramel
+  '#B97C52', // 08 - Bronze
+  '#9F643E', // 09 - Chestnut
+  '#865031', // 10 - Espresso
+  '#6E3E26', // 11 - Cocoa
+  '#C9E4CA', // 12 - Playful mint
+  '#BAE6FD', // 13 - Playful ice
+  '#DDD6FE', // 14 - Playful lavender
+] as const;
+
+export const SHIRT_PALETTE = [
+  '#FFC801', // 00 - Default golden yellow
+  '#F97316', // 01 - Vibrant orange (first-visit default)
+  '#F59E0B', // 02 - Amber
+  '#EF4444', // 03 - Crimson red
+  '#EC4899', // 04 - Magenta pink
+  '#A855F7', // 05 - Vivid purple
+  '#6366F1', // 06 - Indigo
+  '#3B82F6', // 07 - Royal blue
+  '#0EA5E9', // 08 - Sky blue
+  '#14B8A6', // 09 - Teal
+  '#22C55E', // 10 - Emerald green
+  '#84CC16', // 11 - Lime green
+  '#F8FAFC', // 12 - Crisp white
+  '#94A3B8', // 13 - Cool gray
+  '#334155', // 14 - Charcoal slate
+] as const;
+
+export const FIRST_VISIT_DEFAULT_AVATAR = 'a1:08-00-01';
+
 export const LAYERED_AVATAR_PRESETS: Record<string, LayeredAvatarColors> = {
   experimentalDefault: {
-    background: '#3B9FCB',
-    skin: '#EFC29F',
-    shirt: '#FFC801',
+    background: BG_PALETTE[0],
+    skin: SKIN_PALETTE[0],
+    shirt: SHIRT_PALETTE[0],
   },
 };
 
 export const LAYERED_AVATARS: Record<string, LayeredAvatarDefinition> = {
-  'avatar-01-layered': {
-    id: 'avatar-01-layered',
+  [DEFAULT_LAYERED_AVATAR_ID]: {
+    id: DEFAULT_LAYERED_AVATAR_ID,
+    compactPrefix: 'a1',
     layers: {
       background: '/assets/avatars/avatar-01-layers/avatar-background.webp',
       skin: '/assets/avatars/avatar-01-layers/avatar-skin.webp',
       shirt: '/assets/avatars/avatar-01-layers/avatar-shirt.webp',
       lines: '/assets/avatars/avatar-01-layers/avatar-lines.webp',
     },
-    defaultColors: LAYERED_AVATAR_PRESETS.experimentalDefault,
   },
 };
+
+const COMPACT_AVATAR_ID_REGEX = /^a1:(\d{2})-(\d{2})-(\d{2})$/;
+
+// Bounded LRU cache size for composed Blob URLs to prevent unbounded memory growth
+const MAX_COMPOSED_CACHE_SIZE = 36;
 
 // Shared image promise cache (each layer URL is decoded once across the app)
 const layerImagePromiseCache = new Map<string, Promise<HTMLImageElement>>();
 
-// Shared composed PNG Blob URL cache (keyed by avatar ID + color combination)
+// Shared LRU cache for composed PNG Blob URLs (keyed by canonical avatar+color key)
 const composedAvatarCache = new Map<string, ComposedAvatarResult>();
 
 // Deduplicate concurrent composition requests for the same key
@@ -69,24 +143,114 @@ let sharedMainCanvas: HTMLCanvasElement | null = null;
 let sharedScratchCanvas: HTMLCanvasElement | null = null;
 let composeMutex: Promise<void> = Promise.resolve();
 
-export function isLayeredAvatarId(avatar?: string): boolean {
-  return Boolean(avatar && Object.prototype.hasOwnProperty.call(LAYERED_AVATARS, avatar));
+function padTwoDigits(index: number): string {
+  return index.toString().padStart(2, '0');
 }
 
-function buildCompositionCacheKey(
-  id: string,
-  colors: LayeredAvatarColors
-): string {
-  return `${id}|${colors.background}|${colors.skin}|${colors.shirt}`;
+export function serializeLayeredAvatarId(indices: LayeredAvatarIndices): string {
+  const safeBg =
+    indices.bgIdx >= 0 && indices.bgIdx < BG_PALETTE.length ? indices.bgIdx : 0;
+  const safeSkin =
+    indices.skinIdx >= 0 && indices.skinIdx < SKIN_PALETTE.length ? indices.skinIdx : 0;
+  const safeShirt =
+    indices.shirtIdx >= 0 && indices.shirtIdx < SHIRT_PALETTE.length ? indices.shirtIdx : 0;
+
+  return `a1:${padTwoDigits(safeBg)}-${padTwoDigits(safeSkin)}-${padTwoDigits(safeShirt)}`;
+}
+
+export function parseLayeredAvatarId(avatar?: string): LayeredAvatarIndices | null {
+  if (!avatar || typeof avatar !== 'string') {
+    return null;
+  }
+
+  if (avatar === DEFAULT_LAYERED_AVATAR_ID) {
+    return { ...DEFAULT_LAYERED_INDICES };
+  }
+
+  const match = COMPACT_AVATAR_ID_REGEX.exec(avatar);
+  if (!match) {
+    return null;
+  }
+
+  const bgIdx = Number.parseInt(match[1], 10);
+  const skinIdx = Number.parseInt(match[2], 10);
+  const shirtIdx = Number.parseInt(match[3], 10);
+
+  if (
+    bgIdx < 0 ||
+    bgIdx >= BG_PALETTE.length ||
+    skinIdx < 0 ||
+    skinIdx >= SKIN_PALETTE.length ||
+    shirtIdx < 0 ||
+    shirtIdx >= SHIRT_PALETTE.length
+  ) {
+    return null;
+  }
+
+  return { bgIdx, skinIdx, shirtIdx };
+}
+
+export function resolveLayeredAvatarColors(
+  indices: LayeredAvatarIndices
+): LayeredAvatarColors {
+  return {
+    background: BG_PALETTE[indices.bgIdx] ?? BG_PALETTE[0],
+    skin: SKIN_PALETTE[indices.skinIdx] ?? SKIN_PALETTE[0],
+    shirt: SHIRT_PALETTE[indices.shirtIdx] ?? SHIRT_PALETTE[0],
+  };
+}
+
+export function isLayeredAvatarId(avatar?: string): boolean {
+  return parseLayeredAvatarId(avatar) !== null;
+}
+
+function touchCacheEntry(
+  key: string,
+  value: ComposedAvatarResult
+): ComposedAvatarResult {
+  composedAvatarCache.delete(key);
+  composedAvatarCache.set(key, value);
+  return value;
+}
+
+function setCacheEntry(key: string, value: ComposedAvatarResult): void {
+  if (composedAvatarCache.has(key)) {
+    composedAvatarCache.delete(key);
+  }
+  composedAvatarCache.set(key, value);
+
+  while (composedAvatarCache.size > MAX_COMPOSED_CACHE_SIZE) {
+    const oldestKey = composedAvatarCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    const oldestValue = composedAvatarCache.get(oldestKey);
+    composedAvatarCache.delete(oldestKey);
+    if (
+      oldestValue &&
+      !oldestValue.isFallback &&
+      oldestValue.src.startsWith('blob:') &&
+      typeof URL !== 'undefined' &&
+      typeof URL.revokeObjectURL === 'function'
+    ) {
+      try {
+        URL.revokeObjectURL(oldestValue.src);
+      } catch {
+        // Ignore revoke errors
+      }
+    }
+  }
 }
 
 export function getCachedLayeredAvatar(avatar?: string): ComposedAvatarResult | null {
-  if (!avatar || !isLayeredAvatarId(avatar)) {
+  const parsed = parseLayeredAvatarId(avatar);
+  if (!parsed) {
     return null;
   }
-  const definition = LAYERED_AVATARS[avatar];
-  const cacheKey = buildCompositionCacheKey(definition.id, definition.defaultColors);
-  return composedAvatarCache.get(cacheKey) ?? null;
+  const cacheKey = serializeLayeredAvatarId(parsed);
+  const existing = composedAvatarCache.get(cacheKey);
+  if (!existing) {
+    return null;
+  }
+  return touchCacheEntry(cacheKey, existing);
 }
 
 function loadLayerImage(src: string): Promise<HTMLImageElement> {
@@ -218,27 +382,55 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
   });
 }
 
+async function preDecodeBlobUrl(blobUrl: string): Promise<void> {
+  if (typeof Image === 'undefined') {
+    return;
+  }
+
+  const img = new Image();
+  img.decoding = 'sync';
+  img.src = blobUrl;
+
+  try {
+    if (typeof img.decode === 'function') {
+      await img.decode();
+    } else {
+      await new Promise<void>((resolve) => {
+        img.onload = () => resolve();
+        img.onerror = () => resolve();
+      });
+    }
+  } catch {
+    // Ignore decode rejection; browser falls back to normal image load
+  }
+}
+
 /**
- * Loads and composes the 4-layer avatar once per color combination,
+ * Loads and composes the 4-layer avatar for a validated avatar ID or palette indices,
  * returning a cached PNG Blob URL (or static fallback on error).
  */
 export function getOrComposeLayeredAvatar(
-  avatar: string
+  avatarOrIndices: string | LayeredAvatarIndices
 ): Promise<ComposedAvatarResult> {
-  if (!isLayeredAvatarId(avatar)) {
+  const parsed =
+    typeof avatarOrIndices === 'string'
+      ? parseLayeredAvatarId(avatarOrIndices)
+      : avatarOrIndices;
+
+  if (!parsed) {
     return Promise.resolve({
       src: STATIC_FALLBACK_AVATAR_SRC,
       isFallback: true,
     });
   }
 
-  const definition = LAYERED_AVATARS[avatar];
-  const colors = definition.defaultColors;
-  const cacheKey = buildCompositionCacheKey(definition.id, colors);
+  const definition = LAYERED_AVATARS[DEFAULT_LAYERED_AVATAR_ID];
+  const cacheKey = serializeLayeredAvatarId(parsed);
+  const colors = resolveLayeredAvatarColors(parsed);
 
   const cached = composedAvatarCache.get(cacheKey);
   if (cached) {
-    return Promise.resolve(cached);
+    return Promise.resolve(touchCacheEntry(cacheKey, cached));
   }
 
   const inFlight = inFlightCompositionCache.get(cacheKey);
@@ -258,7 +450,7 @@ export function getOrComposeLayeredAvatar(
       return await runSerializedComposition(async () => {
         const alreadyComposed = composedAvatarCache.get(cacheKey);
         if (alreadyComposed) {
-          return alreadyComposed;
+          return touchCacheEntry(cacheKey, alreadyComposed);
         }
 
         const canvases = getSharedCanvases();
@@ -298,12 +490,13 @@ export function getOrComposeLayeredAvatar(
         }
 
         const blobUrl = URL.createObjectURL(pngBlob);
+        await preDecodeBlobUrl(blobUrl);
         const result: ComposedAvatarResult = { src: blobUrl, isFallback: false };
-        composedAvatarCache.set(cacheKey, result);
+        setCacheEntry(cacheKey, result);
         return result;
       });
     } catch {
-      // Fall back to static avatar-01 if any layer fails to load (do not permanently poison cache)
+      // Fall back to static avatar-01 if any layer fails to load (do not poison cache)
       return {
         src: STATIC_FALLBACK_AVATAR_SRC,
         isFallback: true,

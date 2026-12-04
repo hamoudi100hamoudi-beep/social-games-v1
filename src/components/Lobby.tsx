@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Plus, X, Check, AlertTriangle, Globe } from 'lucide-react';
+import { Plus, X, Check, AlertTriangle, Globe, SmilePlus } from 'lucide-react';
 import { useSocket } from './SocketProvider';
 import { motion } from 'motion/react';
 import CinematicModal from './game/CinematicModal';
@@ -7,6 +7,8 @@ import CustomEmojiModal from './game/CustomEmojiModal';
 import RoomInfoModal from './lobby/RoomInfoModal';
 import AvatarCarousel from './lobby/AvatarCarousel';
 import RoomsBrowserScreen from './lobby/RoomsBrowserScreen';
+import AvatarCustomizerScreen from './avatar/AvatarCustomizerScreen';
+import { FIRST_VISIT_DEFAULT_AVATAR } from './avatar/avatarLayerComposer';
 import { safeLocalStorage } from '../utils/storage';
 import GameTitle from './game/GameTitle';
 import { ROOM_PRESETS, getRoomConfig } from '../types/game';
@@ -25,7 +27,7 @@ const AVATARS = [
   '🌝', '🌞', '🤠', '🧐', '🤫', '😠', '🥶', '😎', '🥸', '🤡', '👹', '☠️', '👀', '🌹', '🌼', '🌷', '🌺', '🌜', '⭐', '🐨', '❄️', '🐻', '🐺', '🐶', '🐱', '🐯', '🦁', '🐮', '🦊', '🐰', '🐭', '🐹', '🐼', '🐴', '🐧', '🐣', '🐸'
 ];
 
-type Screen = 'home' | 'rooms';
+type Screen = 'home' | 'rooms' | 'customize';
 
 const cinematicCardVariants = {
   hidden: { opacity: 0, scale: 0.94, y: 40 },
@@ -139,7 +141,7 @@ export default function Lobby({ onPlay }: LobbyProps) {
         }
       }
     }
-    return AVATARS[Math.floor(Math.random() * AVATARS.length)];
+    return FIRST_VISIT_DEFAULT_AVATAR;
   });
 
   useEffect(() => {
@@ -434,20 +436,6 @@ export default function Lobby({ onPlay }: LobbyProps) {
     setJoinError(null);
   };
 
-  const handlePrevAvatar = () => {
-    const currentIdx = allAvatars.indexOf(selectedEmoji);
-    const safeIdx = currentIdx >= 0 ? currentIdx : 0;
-    const nextIdx = (safeIdx - 1 + allAvatars.length) % allAvatars.length;
-    setSelectedEmoji(allAvatars[nextIdx]);
-  };
-
-  const handleNextAvatar = () => {
-    const currentIdx = allAvatars.indexOf(selectedEmoji);
-    const safeIdx = currentIdx >= 0 ? currentIdx : 0;
-    const nextIdx = (safeIdx + 1) % allAvatars.length;
-    setSelectedEmoji(allAvatars[nextIdx]);
-  };
-
   const handlePlay = () => {
     if (!nickname.trim()) {
       setNicknameError(true);
@@ -516,15 +504,26 @@ export default function Lobby({ onPlay }: LobbyProps) {
             }`}
           >
             {/* Content body wrapper */}
-            <div className={`flex flex-col items-center w-full ${isKeyboardOpen ? 'space-y-3' : 'space-y-4'}`}>
+            <div className={`flex flex-col items-center w-full ${isKeyboardOpen ? 'space-y-2.5' : 'space-y-3'}`}>
               {/* Avatar Selector */}
               <AvatarCarousel
                 selectedEmoji={selectedEmoji}
                 isKeyboardOpen={isKeyboardOpen}
-                onPrevAvatar={handlePrevAvatar}
-                onNextAvatar={handleNextAvatar}
-                onOpenGrid={() => setShowAvatarGrid(true)}
+                onOpenCustomizer={() => setScreen('customize')}
               />
+
+              {/* Separate Emojis Picker Button */}
+              <button
+                type="button"
+                dir={isRTL ? 'rtl' : 'ltr'}
+                onClick={() => setShowAvatarGrid(true)}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-2xl bg-white hover:bg-slate-50 border border-[#2E2882]/15 hover:border-[#38BDF8]/60 text-[#2E2882] font-black shadow-xs transition-all active:scale-95 cursor-pointer select-none ${
+                  isKeyboardOpen ? 'px-3.5 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm'
+                }`}
+              >
+                <SmilePlus className="w-4 h-4 text-[#38BDF8] shrink-0" strokeWidth={2.6} />
+                <span>{tLobby('home.emojisButton')}</span>
+              </button>
 
               
               <div className={`w-full max-w-[280px] sm:max-w-[320px] ${isKeyboardOpen ? 'space-y-1' : 'space-y-2'}`}>
@@ -630,6 +629,18 @@ export default function Lobby({ onPlay }: LobbyProps) {
           onBackToHome={() => setScreen('home')}
           onSelectRoom={handleRoomClick}
           onNewRoomClick={handleNewRoomClick}
+        />
+      )}
+
+      {/* Avatar Customizer Screen */}
+      {screen === 'customize' && (
+        <AvatarCustomizerScreen
+          initialAvatar={selectedEmoji}
+          onBack={() => setScreen('home')}
+          onApply={(serializedAvatarId) => {
+            setSelectedEmoji(serializedAvatarId);
+            setScreen('home');
+          }}
         />
       )}
 
@@ -782,7 +793,7 @@ export default function Lobby({ onPlay }: LobbyProps) {
                       <PlayerAvatar
                         avatar={emoji}
                         className="w-10 h-10"
-                        frameColorClass="text-[#38BDF8]"
+                        frameColorClass="text-[#02142E]"
                       />
                     ) : (
                       emoji

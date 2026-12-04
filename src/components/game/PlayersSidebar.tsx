@@ -456,7 +456,7 @@ export const PlayersSidebar: React.FC<PlayersSidebarProps> = ({
                        ? 'text-[#00E540]'
                        : isDrawer
                          ? 'text-primary-brand'
-                         : 'text-[#94A3B8]';
+                         : 'text-[#02142E]';
 
                      return (
                        <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-colors duration-200 ${

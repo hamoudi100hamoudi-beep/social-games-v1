@@ -6,16 +6,29 @@ export const arLobby = {
     nicknameLabel: 'الاسم المستعار',
     nicknamePlaceholder: 'أدخل اسمك...',
     roomsButton: 'الغرف',
+    emojisButton: 'الإيموجيات',
   },
   avatarCarousel: {
     prevAria: 'الأفاتار السابق',
     nextAria: 'الأفاتار التالي',
     openGridAria: 'اختر أفاتار من القائمة',
+    openCustomizerAria: 'تخصيص ألوان الأفاتار',
   },
   avatarGrid: {
     title: 'اختر أفاتار',
     addCustomEmoji: 'أضف إيموجي مخصص',
     selectAvatar: 'اختر الأفاتار {{emoji}}',
+  },
+  customizer: {
+    title: 'تخصيص الأفاتار',
+    backAria: 'العودة إلى الرئيسية',
+    applyButton: 'اعتماد الأفاتار',
+    tabs: {
+      background: 'الخلفية',
+      shirt: 'القميص',
+      skin: 'البشرة',
+    },
+    colorOptionAria: 'لون {{index}}',
   },
   rooms: {
     backAria: 'العودة إلى الرئيسية',

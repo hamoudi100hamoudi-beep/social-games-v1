@@ -42,8 +42,8 @@ export default function PlayerProfileModal({
     >
       {playerToRender ? (
         <>
-          {/* Avatar Frame with Comfortable Dimensions */}
-          <div className={`w-24 h-24 sm:w-30 sm:h-30 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 relative select-none shrink-0 ${
+          {/* Avatar Frame matching Start Screen Dimensions */}
+          <div className={`w-[96px] h-[96px] [@media(min-height:600px)]:w-36 [@media(min-height:600px)]:h-36 sm:w-40 sm:h-40 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 relative select-none shrink-0 ${
             isIllustratedAvatar(playerToRender.avatar)
               ? "overflow-visible"
               : "bg-[#ECEBFC] border-2 border-white/80"
@@ -51,8 +51,8 @@ export default function PlayerProfileModal({
             <PlayerAvatar
               avatar={playerToRender.avatar}
               fallback="👤"
-              frameColorClass="text-[#38BDF8]"
-              emojiClassName="text-[56px] sm:text-[70px] leading-none mb-0.5"
+              frameColorClass="text-[#02142E]"
+              emojiClassName="text-[60px] [@media(min-height:600px)]:text-[88px] sm:text-[104px] leading-none mb-0.5"
             />
           </div>
 

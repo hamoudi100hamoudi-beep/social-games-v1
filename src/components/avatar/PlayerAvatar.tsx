@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ComposedAvatarResult,
   getCachedLayeredAvatar,
@@ -10,7 +10,27 @@ const ILLUSTRATED_AVATARS: Record<string, string> = {
   'avatar-01': '/assets/avatars/avatar-01.webp',
 };
 
-const STATIC_IMAGE_STYLE: React.CSSProperties = {
+const STATIC_IMAGE_STYLE_THIN: React.CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  width: '104.2%',
+  height: '104.2%',
+  maxWidth: 'none',
+  transform: 'translate(-50%, -53.5%)',
+};
+
+const LAYERED_IMAGE_STYLE_THIN: React.CSSProperties = {
+  position: 'absolute',
+  left: '50%',
+  top: '50%',
+  width: '99.5%',
+  height: '99.5%',
+  maxWidth: 'none',
+  transform: 'translate(-50%, -52.05%)',
+};
+
+const STATIC_IMAGE_STYLE_PODIUM: React.CSSProperties = {
   position: 'absolute',
   left: '50%',
   top: '50%',
@@ -20,7 +40,7 @@ const STATIC_IMAGE_STYLE: React.CSSProperties = {
   transform: 'translate(-50%, -53.5%)',
 };
 
-const LAYERED_IMAGE_STYLE: React.CSSProperties = {
+const LAYERED_IMAGE_STYLE_PODIUM: React.CSSProperties = {
   position: 'absolute',
   left: '50%',
   top: '50%',
@@ -54,6 +74,7 @@ interface PlayerAvatarProps {
   fallback?: React.ReactNode;
   className?: string;
   frameColorClass?: string;
+  frameVariant?: 'thin' | 'podium';
   emojiClassName?: string;
   emojiStyle?: React.CSSProperties;
 }
@@ -61,38 +82,61 @@ interface PlayerAvatarProps {
 /**
  * Unified Avatar Renderer:
  * - For static illustrated WebP avatars ("avatar-01"), preserves existing alignment (50%, 53.5%).
- * - For layered illustrated avatars ("avatar-01-layered"), uses the shared Canvas Blob URL cache
- *   with aligned (50%, 52.05%) geometry so the circle matches the frame and the head protrudes cleanly.
+ * - For layered illustrated avatars ("avatar-01-layered" or "a1:XX-YY-ZZ"), uses the shared
+ *   Canvas Blob URL cache with double-buffered swapping so color changes never flicker.
  * - For legacy/custom emojis, preserves existing text rendering without alteration.
  */
 export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   avatar,
   fallback = '👤',
   className = 'w-full h-full',
-  frameColorClass = 'text-[#38BDF8]',
+  frameColorClass = 'text-[#02142E]',
+  frameVariant = 'thin',
   emojiClassName = '',
   emojiStyle,
 }) => {
+  const isPodiumFrame = frameVariant === 'podium';
+  const staticStyle = isPodiumFrame ? STATIC_IMAGE_STYLE_PODIUM : STATIC_IMAGE_STYLE_THIN;
+  const layeredStyle = isPodiumFrame ? LAYERED_IMAGE_STYLE_PODIUM : LAYERED_IMAGE_STYLE_THIN;
+  const ringRadius = isPodiumFrame ? 47.4 : 48.3;
+  const ringStrokeWidth = isPodiumFrame ? 5.2 : 3.4;
+
   const isStaticIllustrated = Boolean(
     avatar && Object.prototype.hasOwnProperty.call(ILLUSTRATED_AVATARS, avatar)
   );
   const isLayered = isLayeredAvatarId(avatar);
 
   const cachedLayered = isLayered && avatar ? getCachedLayeredAvatar(avatar) : null;
-  const [composedEntry, setComposedEntry] = useState<{
+
+  const [targetEntry, setTargetEntry] = useState<{
     key: string;
     result: ComposedAvatarResult;
-  } | null>(null);
+  } | null>(() => (cachedLayered && avatar ? { key: avatar, result: cachedLayered } : null));
+
+  const [displayedResult, setDisplayedResult] = useState<ComposedAvatarResult | null>(
+    () => cachedLayered
+  );
+
+  const targetImgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    if (!isLayered || !avatar || cachedLayered) {
+    if (!isLayered || !avatar) {
+      return;
+    }
+
+    if (cachedLayered) {
+      setTargetEntry((prev) =>
+        prev?.key === avatar && prev.result.src === cachedLayered.src
+          ? prev
+          : { key: avatar, result: cachedLayered }
+      );
       return;
     }
 
     let cancelled = false;
     getOrComposeLayeredAvatar(avatar).then((result) => {
       if (!cancelled) {
-        setComposedEntry({ key: avatar, result });
+        setTargetEntry({ key: avatar, result });
       }
     });
 
@@ -100,6 +144,21 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
       cancelled = true;
     };
   }, [avatar, isLayered, cachedLayered]);
+
+  const activeTarget = cachedLayered ?? targetEntry?.result ?? null;
+
+  useEffect(() => {
+    const imgEl = targetImgRef.current;
+    if (
+      activeTarget &&
+      imgEl &&
+      imgEl.complete &&
+      imgEl.naturalWidth > 0 &&
+      displayedResult?.src !== activeTarget.src
+    ) {
+      setDisplayedResult(activeTarget);
+    }
+  }, [activeTarget, displayedResult]);
 
   if (isStaticIllustrated && avatar) {
     return (
@@ -112,10 +171,10 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
           <circle
             cx="50"
             cy="50"
-            r="47.4"
+            r={ringRadius}
             fill="none"
             stroke="currentColor"
-            strokeWidth="5.2"
+            strokeWidth={ringStrokeWidth}
           />
         </svg>
 
@@ -125,15 +184,15 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
           draggable={false}
           decoding="async"
           className="pointer-events-none select-none z-10"
-          style={STATIC_IMAGE_STYLE}
+          style={staticStyle}
         />
       </div>
     );
   }
 
   if (isLayered && avatar) {
-    const activeResult =
-      cachedLayered ?? (composedEntry?.key === avatar ? composedEntry.result : null);
+    const showUnderlying =
+      displayedResult && (!activeTarget || displayedResult.src !== activeTarget.src);
 
     return (
       <div className={`relative overflow-visible select-none ${className}`}>
@@ -145,21 +204,40 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
           <circle
             cx="50"
             cy="50"
-            r="47.4"
+            r={ringRadius}
             fill="none"
             stroke="currentColor"
-            strokeWidth="5.2"
+            strokeWidth={ringStrokeWidth}
           />
         </svg>
 
-        {activeResult && (
+        {showUnderlying && (
           <img
-            src={activeResult.src}
+            key={displayedResult.src}
+            src={displayedResult.src}
             alt=""
             draggable={false}
-            decoding="async"
+            decoding="sync"
             className="pointer-events-none select-none z-10"
-            style={activeResult.isFallback ? STATIC_IMAGE_STYLE : LAYERED_IMAGE_STYLE}
+            style={displayedResult.isFallback ? staticStyle : layeredStyle}
+          />
+        )}
+
+        {activeTarget && (
+          <img
+            ref={targetImgRef}
+            key={activeTarget.src}
+            src={activeTarget.src}
+            alt=""
+            draggable={false}
+            decoding="sync"
+            onLoad={() => {
+              setDisplayedResult((prev) =>
+                prev?.src === activeTarget.src ? prev : activeTarget
+              );
+            }}
+            className="pointer-events-none select-none z-10"
+            style={activeTarget.isFallback ? staticStyle : layeredStyle}
           />
         )}
       </div>

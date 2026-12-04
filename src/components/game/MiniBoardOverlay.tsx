@@ -71,15 +71,15 @@ const CHOOSING_TITLE_WRAP_STYLE: React.CSSProperties = {
 };
 
 const CHOOSING_AVATAR_WRAP_STYLE: React.CSSProperties = {
-  marginBlock: "clamp(2px, 1.8cqh, 12px)",
+  marginBlock: "clamp(2px, 1.2cqh, 8px)",
 };
 
 const CHOOSING_AVATAR_STYLE: React.CSSProperties = {
-  maxHeight: "clamp(50px, 33cqh, 100px)",
+  maxHeight: "clamp(64px, 44cqh, 134px)",
 };
 
 const CHOOSING_EMOJI_STYLE: React.CSSProperties = {
-  fontSize: "clamp(24px, 16cqh, 54px)",
+  fontSize: "clamp(30px, 21cqh, 70px)",
 };
 
 const CHOOSING_LABEL_STYLE: React.CSSProperties = {
@@ -326,7 +326,7 @@ export function MiniBoardOverlay({
 
                 return (
                   <div
-                    className={`h-full w-auto max-h-[72px] sm:max-h-[100px] aspect-square rounded-full flex items-center justify-center ${
+                    className={`h-full w-auto max-h-[94px] sm:max-h-[134px] aspect-square rounded-full flex items-center justify-center ${
                       isIllustrated
                         ? "overflow-visible"
                         : "bg-[#FFD13B] border-[3px] sm:border-[5px] border-[#0A2540] shadow-lg overflow-hidden"
@@ -336,8 +336,8 @@ export function MiniBoardOverlay({
                     <PlayerAvatar
                       avatar={drawerAvatar}
                       fallback=""
-                      frameColorClass="text-[#0A2540]"
-                      emojiClassName="text-[28px] sm:text-[54px] leading-none"
+                      frameColorClass="text-[#02142E]"
+                      emojiClassName="text-[34px] sm:text-[70px] leading-none"
                       emojiStyle={CHOOSING_EMOJI_STYLE}
                     />
                   </div>
@@ -675,6 +675,7 @@ export function MiniBoardOverlay({
                               avatar={second.avatar}
                               fallback=""
                               frameColorClass="text-[#0A2540]"
+                              frameVariant="podium"
                               emojiClassName="select-none leading-none"
                               emojiStyle={sizes.sideEmoji}
                             />
@@ -749,6 +750,7 @@ export function MiniBoardOverlay({
                               avatar={first.avatar}
                               fallback=""
                               frameColorClass="text-[#0A2540]"
+                              frameVariant="podium"
                               emojiClassName="select-none leading-none"
                               emojiStyle={sizes.firstEmoji}
                             />
@@ -815,6 +817,7 @@ export function MiniBoardOverlay({
                               avatar={third.avatar}
                               fallback=""
                               frameColorClass="text-[#0A2540]"
+                              frameVariant="podium"
                               emojiClassName="select-none leading-none"
                               emojiStyle={sizes.sideEmoji}
                             />
@@ -888,6 +891,7 @@ export function MiniBoardOverlay({
                                 avatar={p.avatar}
                                 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
                                 frameColorClass="text-[#0A2540]"
+                                frameVariant="podium"
                               />
                             ) : (
                               <span className="shrink-0">{p.avatar}</span>

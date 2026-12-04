@@ -219,7 +219,7 @@ export const FreeDrawPlayersList: React.FC<FreeDrawPlayersListProps> = ({
                         ) : (
                           <PlayerAvatar
                             avatar={slot.avatar}
-                            frameColorClass="text-[#94A3B8]"
+                            frameColorClass="text-[#02142E]"
                             emojiClassName="text-2xl sm:text-3xl translate-y-[1px]"
                           />
                         )}
